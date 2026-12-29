@@ -1,0 +1,6 @@
+@font-face{font-family:'Jua';font-weight:400;font-display:swap;src:url(fonts/jua-korean-400-normal.woff2) format('woff2');}
+@font-face{font-family:'Jua';font-weight:400;font-display:swap;src:url(fonts/jua-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:'Black Han Sans';font-weight:400;font-display:swap;src:url(fonts/black-han-sans-korean-400-normal.woff2) format('woff2');}
+@font-face{font-family:'Black Han Sans';font-weight:400;font-display:swap;src:url(fonts/black-han-sans-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F;}
+@font-face{font-family:'Noto Sans KR';font-weight:400 700;font-display:swap;src:url(fonts/noto-sans-kr-korean-500-normal.woff2) format('woff2');}
+@font-face{font-family:'Noto Sans KR';font-weight:400 700;font-display:swap;src:url(fonts/noto-sans-kr-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F;}

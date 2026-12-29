@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>끝내기 야구</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="description" content="타자나 투수가 되어 봇과 겨루는 3D 야구 게임">
+<meta name="theme-color" content="#06202e">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="끝내기 야구"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);color-scheme:dark;--n:#06202e;--n2:#0d3549;--w:#fffaf0;--r:#e8402f;--y:#ffd23f;--s:#9fd6e6}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;overflow:hidden;background:var(--n);color:var(--w);font:500 16px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+button,input,select{font:17px/1.2 "Jua","Noto Sans KR",sans-serif;color:inherit}
+button{cursor:pointer;border:0;min-height:46px;padding:11px 18px;border-radius:10px;background:var(--n2);color:var(--w);touch-action:manipulation}
+button:hover{filter:brightness(1.14)}button:active{transform:translateY(2px)}button:disabled{opacity:.4;cursor:default;filter:none}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.go{background:var(--r);font-size:22px;padding:15px 26px;box-shadow:0 5px 0 #8f1d13}.go:active{box-shadow:0 2px 0 #8f1d13}
+h1,h2,h3{font-family:"Black Han Sans","Jua",sans-serif;font-weight:400;line-height:1.05;margin:0}
+.scr{position:fixed;inset:0;overflow:auto;z-index:4}
+/* 시작 */
+#title{display:flex;align-items:center;padding:24px clamp(20px,6vw,90px)}
+#title>div{width:min(350px,100%)}
+#title h1{font-size:clamp(64px,10vw,124px);line-height:.88;color:var(--w);text-shadow:0 5px 0 var(--r),0 12px 26px rgba(3,20,32,.6);margin-bottom:16px;word-break:keep-all}
+#title p{margin:0 0 20px;font-size:18px;text-shadow:0 1px 8px #06202e}
+.col{display:grid;gap:12px}.col>button{text-align:left;display:flex;justify-content:space-between;align-items:center;font-size:21px;padding:15px 20px}.col small{font:500 14px "Noto Sans KR",sans-serif;opacity:.86}
+.row{display:flex;gap:10px;flex-wrap:wrap}#title .row{margin-top:14px}#title .row button{background:rgba(6,32,46,.8)}
+@media(max-aspect-ratio:1/1){#title{align-items:flex-end;justify-content:center;padding-bottom:4vh}#title>div{width:min(420px,100%)}#title h1{position:fixed;top:4vh;left:0;right:0;text-align:center;font-size:clamp(68px,21vw,130px)}#title p{text-align:center;margin-bottom:14px}}
+/* 설정·방 */
+.sheet{display:grid;place-items:center;padding:16px;background:rgba(4,22,34,.66)}
+.sheet>div{width:min(720px,100%);background:var(--n);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.sheet h2{font-size:34px;margin-bottom:16px}.sheet h3{font:18px "Jua",sans-serif;color:var(--s);margin:18px 0 8px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pick button{padding:18px;text-align:left;border-radius:14px;min-height:96px}.pick b{display:block;font:400 27px/1.1 "Black Han Sans",sans-serif;margin-bottom:5px}.pick span{font:500 14px/1.45 "Noto Sans KR",sans-serif}
+.pick .on{background:var(--r)}.pick .bot{background:var(--n2)}
+.teams{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.teams button{padding:8px 4px;display:grid;justify-items:center;gap:5px;font-size:15px}.teams .on,.seg .on{background:var(--w);color:var(--n)}
+.cap{width:36px;height:22px;border-radius:18px 18px 3px 3px;position:relative;margin-right:8px}.cap:after{content:"";position:absolute;right:-11px;bottom:0;width:20px;height:6px;border-radius:0 8px 4px 0;background:var(--b)}
+#note{margin:8px 0 0;font-size:14px;color:var(--s);min-height:21px}
+.opts{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:0 16px}.seg{display:flex;gap:4px;background:var(--n2);border-radius:12px;padding:4px}.seg button{min-height:44px;padding:8px 12px;font-size:16px}
+.end{display:flex;justify-content:space-between;gap:12px;margin-top:22px;align-items:center;flex-wrap:wrap}
+@media(max-width:560px){.teams{grid-template-columns:repeat(3,minmax(0,1fr))}.opts{grid-template-columns:auto}.opts h3{margin-top:14px}.seg{width:max-content}}
+label{display:grid;gap:6px;color:var(--s)}input{background:#fffaf0;color:#06202e;border:0;border-radius:10px;padding:12px 14px;min-height:46px;width:100%}
+#rooms{display:grid;gap:8px}#rooms button{display:flex;justify-content:space-between;width:100%}#rooms p,.msg{margin:0;padding:16px;background:var(--n2);border-radius:12px;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#seats button{min-height:112px;display:grid;align-content:space-between}#seats em{font:400 21px "Jua",sans-serif}#rsub{margin:-6px 0 14px;color:var(--s)}#rcode{color:var(--y)}#cnt{font:22px "Jua";color:var(--y)}
+/* 경기 */
+#hud{position:fixed;inset:var(--st) var(--sr) var(--sb) var(--sl);z-index:2;pointer-events:none;font-family:"Jua",sans-serif}#hud button{pointer-events:auto}
+#bug{position:absolute;left:14px;top:14px;display:flex;background:var(--n);border-radius:10px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#bug .t{display:grid;grid-template-rows:1fr 1fr}#bug .t div{display:grid;grid-template-columns:86px 40px;align-items:center;font-size:18px;line-height:32px}#bug .t span{padding:0 10px;height:100%}#bug .t b{font:400 24px/34px "Black Han Sans";text-align:center}
+#bug .t div[data-a="1"] b{color:var(--y)}#goal{font-size:15px;grid-column:2;text-align:center}
+#inn{display:grid;place-content:center;text-align:center;padding:0 12px;background:var(--n2);font-size:17px;line-height:1.3}
+#cnts{display:grid;gap:3px;align-content:center;padding:6px 10px}#cnts p{margin:0;display:flex;gap:4px;align-items:center;font-size:13px;line-height:1}#cnts i{width:12px;height:12px;border-radius:50%;background:#1d4558}#cnts .b i.on{background:#55dd85}#cnts .s i.on{background:var(--y)}#cnts .o i.on{background:#ff5b4a}#cnts p::before{content:attr(data-t);width:13px;color:var(--s)}
+#dia{width:58px;height:66px;margin:0 8px 0 0}#dia rect{fill:#1d4558}#dia .on{fill:var(--y)}
+#menu{position:absolute;right:14px;top:14px;background:var(--n);width:46px;padding:0;font-size:20px}
+#hvol{position:absolute;right:68px;top:14px;background:var(--n);width:46px;padding:0;display:grid;place-items:center}#hvol .x,#hvol.mute .w{display:none}#hvol.mute .x{display:inline}
+#volp{position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,88vw);background:var(--n2);border-radius:16px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);display:grid;gap:14px}#volp label{display:flex;justify-content:space-between;font:20px 'Jua';color:var(--w)}#volp b{font-weight:400;color:var(--y)}#volp input{padding:0;background:none;accent-color:var(--r);height:46px}#volp .row{justify-content:space-between}#volp button{background:var(--n)}
+#who{position:absolute;left:14px;bottom:14px;background:var(--n);border-radius:10px;padding:9px 14px;line-height:1.35;font-size:17px;max-width:44vw}#who small{display:block;font:500 13px "Noto Sans KR";color:var(--s)}
+#call{position:absolute;left:0;right:0;top:19%;text-align:center;font:400 clamp(50px,9vw,104px)/1 "Black Han Sans","Jua",sans-serif;color:var(--w);text-shadow:0 5px 0 var(--c,#0d3549),0 10px 26px rgba(0,0,0,.45);opacity:0;padding:0 12px;word-break:keep-all}
+#call.on{animation:pop .3s cubic-bezier(.2,1.7,.4,1) forwards}#call small{display:block;font:400 clamp(18px,2.6vw,27px)/1.3 "Jua";text-shadow:0 2px 6px #06202e;margin-top:8px}@keyframes pop{from{opacity:0;transform:scale(1.7)}to{opacity:1;transform:none}}
+#band{position:absolute;inset:0;overflow:hidden}#band p{position:absolute;left:-20vw;margin:0;width:max-content;white-space:nowrap;font:400 clamp(30px,5vw,54px)/1.5 'Black Han Sans','Jua';background:var(--r);color:var(--w);padding:0 20px}#band p:first-child{top:8%;transform:rotate(-3deg)}#band p:last-child{top:58%;background:var(--y);color:var(--n);transform:rotate(-3deg)}#band.on p{animation:bnd 2.2s linear both}#band.on p:last-child{animation-name:bnd2}@keyframes bnd{0%{translate:110vw 0}18%{translate:0 0}82%{translate:-22vw 0}100%{translate:-420vw 0}}@keyframes bnd2{0%{translate:-420vw 0}18%{translate:-22vw 0}82%{translate:0 0}100%{translate:110vw 0}}
+#tip{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);background:rgba(6,32,46,.86);border-radius:20px;padding:7px 16px;font-size:16px;max-width:92vw;text-align:center}#tip:empty{display:none}
+#pbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:7px;justify-content:center;width:max-content;max-width:96vw}#pbar button{background:var(--n);padding:9px 13px;display:grid;justify-items:center;line-height:1.15;font-size:17px;min-height:56px}#pbar small{font:500 13px "Noto Sans KR";opacity:.8}#pbar .on{background:var(--w);color:var(--n)}#pbar .thr{background:var(--r);font-size:20px;align-content:center;padding-inline:20px}
+#act{position:absolute;right:22px;bottom:26px;width:112px;height:112px;border-radius:50%;background:var(--r);font-size:28px;box-shadow:0 6px 0 #8f1d13;touch-action:none}
+#btns{position:absolute;right:14px;bottom:14px;display:flex;gap:8px}#btns button{background:var(--n)}#btns .on{background:var(--y);color:var(--n)}body.touch #btns{bottom:152px;right:14px;display:grid;grid-template-columns:auto auto;justify-content:end}body.touch #btns button{padding:9px 12px}
+#subp{position:absolute;right:14px;bottom:72px;width:min(300px,86vw);background:var(--n);border-radius:14px;padding:14px;display:grid;gap:8px;pointer-events:auto;box-shadow:0 12px 40px rgba(0,0,0,.5)}#subp b{font-weight:400;font-size:20px}#subp p{margin:0;font:500 13px "Noto Sans KR";color:var(--s)}#subp button{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}#subp small{font:500 13px "Noto Sans KR"}body.touch #subp{bottom:270px}
+#dbd{position:absolute;right:14px;top:70px;display:grid;gap:4px}#dbd p{margin:0;background:rgba(6,32,46,.86);border-radius:8px;padding:6px 12px;display:grid;grid-template-columns:16px minmax(60px,auto) 26px 64px;gap:8px;align-items:center;font-size:17px}#dbd .me{background:var(--r)}#dbd b{font-weight:400;opacity:.8}#dbd em{font:400 22px "Black Han Sans";text-align:right}#dbd small{font:500 13px "Noto Sans KR";text-align:right}
+#rep{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--r);border-radius:8px;padding:8px 18px;font:400 26px "Black Han Sans"}
+#bug{pointer-events:auto;cursor:pointer}
+#tab{z-index:7}#tab>div{width:min(1120px,100%);padding:20px;max-height:94vh;overflow:auto}#tabb{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;align-items:start}#tabb .ppl{grid-column:1/-1}#tab h3{display:flex;align-items:center;margin:0 0 6px;font:20px "Jua";color:var(--w)}#tab .cap{margin-right:18px;transform:scale(.8)}#tab table{width:100%;border-collapse:collapse;font:500 14px/1.2 "Noto Sans KR";margin-bottom:10px}#tab td,#tab th{padding:4px 5px;text-align:left;font-weight:500;white-space:nowrap}#tab tr:first-child td{color:var(--s);font-size:13px}#tab .now{background:var(--n2)}#tab .bn{opacity:.75}#tab u{color:#ff8d7d;text-decoration:none;font-size:13px}#tab .ppl .big{font:400 24px "Black Han Sans";color:var(--y)}.bar{display:inline-block;width:34px;height:7px;border-radius:4px;margin-right:5px;background:linear-gradient(90deg,var(--y) var(--v),#1d4558 var(--v))}#tab .teams{margin-bottom:12px}#tab .teams button{font-size:13px;min-height:44px}#tab .teams .cap{margin-right:8px}#txw{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px}#txw h2{margin:0;font-size:28px}
+@media(max-width:860px){#tabb{grid-template-columns:minmax(0,1fr)}#tab>div{padding:14px}#tab section{overflow-x:auto}.bar{width:20px}}
+#chr{display:flex;justify-content:flex-end;align-items:center;padding:16px}#chr>div{width:min(430px,100%);background:var(--n);border-radius:18px;padding:20px;max-height:94vh;overflow:auto}#chr h2{font-size:30px;margin-bottom:4px}#chr h3{font:16px "Jua";color:var(--s);margin:11px 0 5px}.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:44px;min-height:44px;padding:0;border-radius:50%;background:var(--c);border:3px solid transparent;background-clip:padding-box}.sw .on{border-color:var(--w);outline:2px solid var(--n)}.seg.wrap{flex-wrap:wrap;width:auto}.seg.wrap button{padding:8px 10px;font-size:15px}
+@media(max-aspect-ratio:1/1){#chr{align-items:flex-end;padding:0}#chr>div{max-height:56vh;width:100%;border-radius:18px 18px 0 0}}
+#tm{position:absolute;left:50%;top:56%;transform:translateX(-50%);font-size:22px;text-shadow:0 2px 6px #06202e}
+#emo{position:absolute;right:14px;top:68px;display:grid;gap:6px}#emo button{background:rgba(6,32,46,.86);padding:6px 12px;font-size:15px;min-height:44px}
+#say{position:absolute;right:14px;top:330px;background:var(--w);color:var(--n);border-radius:14px 14px 2px 14px;padding:10px 16px;font-size:19px}#say:empty{display:none}
+#dc{position:fixed;z-index:3}
+@media(max-width:760px){#who{bottom:auto;top:90px;font-size:15px;max-width:60vw}#pbar{gap:5px;width:96vw}#pbar button{padding:8px 5px;font-size:14px;flex:1 1 auto;white-space:nowrap}#tip{bottom:84px;width:max-content}body.touch.batting #tip{bottom:auto;top:152px}#menu,#hvol{top:92px}#emo{top:148px}#say{top:auto;bottom:300px}#pbar small{font-size:13px}#pbar:has(.pk){flex-wrap:wrap}#pbar:has(.pk) .pk,#pbar:has(.pk) .thr{flex:1 1 40%}body:not(.batting) #tip{bottom:146px}#dbd{top:200px}#rep{top:92px;font-size:22px}body.touch.batting #tip{max-width:70vw}#tab .bar{display:none}}
+@media(min-aspect-ratio:1/1) and (max-height:640px){#title h1{font-size:62px}#title p{display:none}.col>button{padding:12px 18px;font-size:19px}}
+@media(max-height:480px){#who{bottom:14px;top:auto}#emo{grid-template-columns:1fr 1fr}#call{top:12%}#say{top:180px}body.touch.batting #tip{bottom:14px;top:auto}}body.touch #bTwo{display:none}body.hr #act,body.hr #btns{display:none}body.hr #tip,body.touch.batting.hr #tip{top:auto;bottom:22px}
+#res .big{font:400 clamp(54px,11vw,96px)/1 "Black Han Sans";text-align:center;margin:4px 0 6px}#res p{text-align:center;margin:0 0 14px;color:var(--s)}#rs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}#rs div{background:var(--n2);border-radius:12px;padding:10px 4px;font-size:14px}#rs b{display:block;font:400 30px "Black Han Sans"}
+ul{margin:0;padding-left:20px;line-height:1.7}#load{display:grid;place-content:center;justify-items:center;gap:16px;background:var(--n);z-index:9;text-align:center}#load h2{font-size:52px}#load p{margin:0}
+#toast{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:8;background:var(--w);color:var(--n);border-radius:12px;padding:12px 18px;font-family:"Jua";width:max-content;max-width:90vw}
+@media(prefers-reduced-motion:reduce){#call.on{animation:none;opacity:1}#band{display:none}}
+/* 앱: 노치와 하단 바를 피한다 */
+html,body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+#title{padding:calc(24px + var(--st)) calc(clamp(20px,6vw,90px) + var(--sr)) calc(24px + var(--sb)) calc(clamp(20px,6vw,90px) + var(--sl))}
+.sheet{padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
+#chr{padding:calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl))}
+#toast{top:calc(86px + var(--st))}
+#pbar u{color:#ff8d7d;text-decoration:none}#pbar .on u{color:#b3261e}
+#add ol{margin:0;padding-left:22px;line-height:1.9}#add svg{vertical-align:-5px}
+#bApp{background:var(--y)!important;color:var(--n)}
+@media(max-aspect-ratio:1/1){#title{padding-bottom:calc(4vh + var(--sb))}#title h1{top:calc(4vh + var(--st))}#chr{padding:0}#chr>div{padding-bottom:calc(20px + var(--sb))}}
+#setup .end{position:sticky;bottom:calc(-16px - var(--sb));background:var(--n);margin:14px -4px 0;padding:12px 4px;z-index:1}
+@media(max-height:480px){#setup{padding-block:8px}#setup>div{padding:12px 18px;width:min(780px,100%)}#setup h2{font-size:24px;margin-bottom:8px}#setup h3{margin:8px 0 5px;font-size:15px}#setup .pick button{min-height:0;padding:9px 14px}#setup .pick b{font-size:20px;margin-bottom:2px}#setup .pick span{font-size:13px}#setup .teams button{display:flex;justify-content:center;gap:12px;padding:6px 2px}#setup #note{display:none}#setup .end{bottom:-8px;margin-top:6px;padding:8px 4px}#setup .end button{min-height:44px;padding:8px 22px}
+#setup .seg button{padding:8px 9px;white-space:nowrap;font-size:15px}
+body:not(.batting) #tip{bottom:auto;top:88px}}
+</style></head><body>
+<canvas id="cv" tabindex="0" aria-label="야구장"></canvas>
+<div id="load" class="scr"><h2>끝내기 야구</h2><p id="lmsg">경기장 불 켜는 중</p></div>
+<div id="hud" hidden>
+ <div id="bug"><div class="t"><div id="t0"><span></span><b></b></div><div id="t1"><span></span><b></b></div></div><div id="inn"></div><div id="cnts"><p class="b" data-t="B"><i></i><i></i><i></i></p><p class="s" data-t="S"><i></i><i></i></p><p class="o" data-t="O"><i></i><i></i></p></div>
+ <svg id="dia" viewBox="0 0 58 66"><g transform="translate(29 38)"><rect x="-8" y="-8" width="16" height="16" transform="translate(17 0) rotate(45)"/><rect x="-8" y="-8" width="16" height="16" transform="translate(0 -17) rotate(45)"/><rect x="-8" y="-8" width="16" height="16" transform="translate(-17 0) rotate(45)"/></g></svg></div>
+ <button id="menu" aria-label="메뉴">Ⅱ</button><button id="hvol" aria-label="음량 조절"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9.5v5h3.5l5 4v-13l-5 4z" fill="currentColor" stroke-linejoin="round"/><path class="w" d="M16 9a4.5 4.5 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/><path class="x" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button><div id="who"></div><div id="band" aria-hidden="true" hidden></div><div id="call" aria-live="polite"></div><div id="tm"></div><div id="tip"></div>
+ <div id="pbar" hidden></div><div id="btns" hidden><button id="ph">대타</button><button id="sl">도루</button><button id="bu">번트</button><button id="pw">강하게 치기</button></div><div id="subp" hidden></div><div id="dbd" hidden></div><div id="rep" hidden>다시보기</div><button id="act" hidden>스윙</button><div id="emo" hidden></div><div id="say"></div>
+</div>
+<div id="title" class="scr" hidden><div><h1>끝내기 야구</h1><p>타자가 되어 끝내거나, 투수가 되어 막으세요.</p>
+ <div class="col"><button id="bSolo" class="go">혼자 하기<small>타자나 투수 선택</small></button><button id="bNet" hidden>친구와 온라인<small id="nsub"></small></button><button id="bTwo">한 컴퓨터로 둘이<small>마우스 + 키보드</small></button></div>
+ <div class="row"><button id="bRes" hidden>이어하기</button><button id="bChr">내 캐릭터</button><button id="bAb">선수 능력치</button><button id="bHelp">조작 방법</button><button id="bSnd">음량</button><button id="bApp" hidden>홈 화면에 추가</button></div></div></div>
+<div id="chr" class="scr" hidden><div><h2>내 캐릭터</h2><div id="chb"></div><label for="chn" style="margin-top:12px">등번호<input id="chn" type="number" min="0" max="99" inputmode="numeric"></label><div class="end"><button id="chr0">아무거나</button><button class="go" data-home>다 됐어요</button></div></div></div>
+<div id="tab" class="scr sheet" hidden><div><div id="txw"><h2>기록과 능력치</h2><button id="tx">닫기</button></div><div id="tabb"></div></div></div>
+<div id="setup" class="scr sheet" hidden><div><h2 id="sh">혼자 하기</h2><div class="pick" id="role"></div><h3>내 팀</h3><div class="teams" id="teams"></div><p id="note"></p><div class="opts" id="opts"></div><div class="end"><button data-home>뒤로</button><button class="go" id="sgo">경기 시작</button></div></div></div>
+<div id="net" class="scr sheet" hidden><div><h2>다른 방</h2><div id="nok"><label for="nick">내 이름<input id="nick" maxlength="10" autocomplete="off"></label><h3>열린 방</h3><div id="rooms"></div><div class="two" style="margin-top:14px"><button id="mk" class="go">방 만들기</button><form id="jf" class="row" style="flex-wrap:nowrap"><input id="jc" inputmode="numeric" maxlength="4" placeholder="방 번호" aria-label="방 번호"><button>입장</button></form></div></div><p id="nno" class="msg" hidden></p><div class="end"><button data-home>뒤로</button><claude-share hidden><button id="inv">친구 초대하기</button></claude-share></div></div></div>
+<div id="room" class="scr sheet" hidden><div><h2>온라인 방 <span id="rcode"></span></h2><p id="rsub"></p><label for="rnick" style="margin-bottom:14px">내 이름<input id="rnick" maxlength="10" autocomplete="off"></label><div class="pick" id="seats"></div><h3>내 팀</h3><div class="teams" id="rteams"></div><div class="opts" id="ropts"></div><div class="end"><div class="row"><button id="rout">나가기</button><button id="roth">다른 방</button><button id="cp" hidden>주소 복사</button></div><span id="cnt"></span><button id="rgo" class="go" hidden>이대로 시작</button></div></div></div>
+<div id="res" class="scr sheet" hidden><div><div class="big" id="rt"></div><p id="rd"></p><div id="rs"></div><div class="end"><button id="rh">처음으로</button><div class="row"><button id="rsw">역할 바꿔서</button><button class="go" id="rag">한 판 더</button></div></div></div></div>
+<div id="help" class="scr sheet" hidden><div><h2>조작 방법</h2><h3>타자</h3><ul><li>노란 타원을 빨간 고리(공이 올 자리)에 맞추고, 공이 들어오는 순간 스윙합니다.</li><li>컴퓨터: 마우스로 조준, 클릭이나 스페이스로 스윙. 휴대폰: 화면을 끌어 조준, 오른쪽 스윙 버튼.</li><li>일찍 치면 당겨 치고 늦으면 밀어 칩니다. 공 아래쪽을 맞히면 뜹니다.</li><li>강하게 치기: 타원이 작아지는 대신 멀리 날아갑니다. (오른쪽 클릭이나 Shift)</li><li>번트(B): 타이밍은 자동입니다. 타원을 공 자리에 맞춰 두면 댑니다. 투 스트라이크에서 파울이면 삼진입니다.</li><li>도루(R): 투수가 던지는 순간 주자가 뜁니다. 발이 빠를수록, 느린 공일수록 잘 삽니다.</li><li>대타(T): 벤치 선수 세 명 중 골라 바꿉니다. 빠진 선수는 다시 못 나옵니다.</li></ul><h3>투수</h3><ul><li>구종을 고르고(1~5) 던질 곳을 정한 뒤 던지기를 누릅니다.</li><li>줄어드는 고리가 흰 원과 겹칠 때 한 번 더 누르면 정확하게 들어갑니다.</li><li>고리를 많이 놓치면 실투가 되어 공이 가운데로 몰립니다.</li><li>같은 구종만 던지면 봇이 읽습니다. '읽힘'이 뜨면 다른 공을 섞으세요. 빠른 공 다음의 느린 공이 잘 통합니다.</li><li>많이 던지면 지쳐서 느려지고 빗나갑니다. 투수를 바꿀 수 있습니다.</li><li>견제(E): 주자가 뛰려던 참이면 잘 잡힙니다. 타자 한 명당 두 번까지이고, 가끔 공이 빠집니다.</li><li>타자 몸쪽으로 너무 깊이 던지면 데드볼입니다. 타자는 1루로 나갑니다. 휘두르면 데드볼이 아니라 스트라이크입니다.</li><li>벤치클리어링은 한 판에 한 번 나옵니다. 점수에는 영향이 없고, 눌러서 건너뛸 수 있습니다.</li><li>Tab을 누르고 있으면 유저별 안타 수와 선수 능력치가 보입니다. 휴대폰은 왼쪽 위 점수판을 누르세요.</li></ul><h3>승부</h3><ul><li>역할 고정: 타자가 목표 점수를 내면 타자 승, 투수가 모든 이닝을 막으면 투수 승.</li><li>공수교대: 진짜 야구처럼 번갈아 치고 던져 점수가 많은 쪽이 이깁니다.</li></ul><div class="end"><button id="hx">닫기</button></div></div></div>
+<div id="pause" class="scr sheet" hidden><div style="max-width:360px"><h2>메뉴</h2><div class="col"><button id="px" class="go">계속하기</button><button id="phelp">조작 방법</button><button id="psnd">음량</button><button id="pq">경기 그만두기</button></div></div></div>
+<div id="dc" class="scr sheet" hidden><div style="max-width:420px"><h2 id="dt">상대 연결이 끊겼어요</h2><p id="dd">돌아오면 이어서 시작합니다.</p><div class="end"><button id="dq">나가기</button><button id="db" class="go">봇이 이어받기</button></div></div></div>
+<div id="volp" role="dialog" aria-label="음량 조절" hidden><label for="vr">음량 <b id="vn"></b></label><input id="vr" type="range" min="0" max="100" step="5"><div class="row"><button id="vm">소리 끄기</button><button id="vx">닫기</button></div></div>
+<div id="add" class="scr sheet" style="z-index:7" hidden><div style="max-width:420px"><h2>홈 화면에 추가</h2><ol><li>Safari에서 공유 버튼 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"/></svg> 을 누르세요. 안 보이면 점 세 개(⋯) 버튼 안에 있어요.</li><li>목록을 내려 "홈 화면에 추가"를 누르세요.</li><li>"추가"를 누르면 끝이에요.</li></ol><div class="end"><span></span><button id="ax" class="go">알겠어요</button></div></div></div>
+<div id="toast" role="status" hidden></div>
+<script src="three.min.js"></script><script src="core.js"></script><script src="view.js"></script><script src="sound.js"></script><script src="net.js"></script><script src="main.js"></script>
+</body></html>

@@ -1,1 +1,7 @@
-# kkeutnaegi-baseball
+# 끝내기 야구
+
+타자나 투수가 되어 봇과 겨루는 3D 야구 게임. 아이폰 홈 화면에 추가하면 앱처럼 열리고 인터넷 없이도 됩니다.
+
+- `core.js` 규칙과 봇, `view.js` 3D 화면, `main.js` 진행과 입력, `sound.js` 소리
+- 파일을 고친 뒤에는 `node build.js`를 실행해야 설치된 앱에 새 버전이 전달됩니다.
+- 글꼴 라이선스는 `fonts/`에 있습니다. 3D 엔진은 three.js(MIT)입니다.
