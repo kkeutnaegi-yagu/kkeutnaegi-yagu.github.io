@@ -10,8 +10,7 @@ const rnd=Math.random;let G=null,scr='',last=0;
 // G: 진행 중인 경기 {s 상태, ctl:[팀0, 팀1] 'me'|'ai'|'net', kind:'solo'|'two'|'net', ph, t 단계 시작 후 초, p 투구, res 타격 결과 ...}
 
 // ── 화면 ──
-let told='';function tell(){const at=scr==='room'?'room':scr==='game'?(G?.kind==='net'?'net':'solo'):'home',k=at+opt.nick;if(k!==told&&Net.state==='ok'){told=k;Net.hi({at,n:opt.nick||null})}}
-function show(n){scr=n;tell();friends();for(const i of['title','setup','net','room','res','chr'])$(i).hidden=i!==n;$('hud').hidden=n!=='game';if(n!=='game'){$('pause').hidden=$('dc').hidden=true}if(n==='title')resumeBtn()}
+function show(n){scr=n;for(const i of['title','setup','net','room','res','chr'])$(i).hidden=i!==n;$('hud').hidden=n!=='game';if(n!=='game'){$('pause').hidden=$('dc').hidden=true}if(n==='title')resumeBtn()}
 let toastT;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,2800)}
 const click=(i,f)=>$(i).addEventListener('click',()=>{Snd.init();Snd.play('ui');f()});
 document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>show('title')));
@@ -32,27 +31,30 @@ function vol(v,keep){opt.vol=Core.clamp(Math.round(+v)||0,0,100);if(opt.vol&&!ke
 const volOpen=v=>{$('volp').hidden=!v;if(v)$('vr').focus()};for(const i of['bSnd','psnd','hvol'])click(i,()=>volOpen($('volp').hidden));click('vx',()=>volOpen(0));click('vm',()=>{vol(opt.vol?0:opt.vol0||75);Snd.play('good')});
 $('vr').addEventListener('input',()=>{Snd.init();vol($('vr').value)});$('vr').addEventListener('change',()=>Snd.play('good'));addEventListener('pointerdown',e=>{if(!$('volp').hidden&&!e.target.closest('#volp,#bSnd,#psnd,#hvol'))volOpen(0)});vol(opt.vol,1);
 click('menu',()=>{$('pause').hidden=false});click('px',()=>$('pause').hidden=true);click('pq',()=>quit());$('pause').style.zIndex=$('dc').style.zIndex=5;
-function quit(){Net.ss.set('ko.save',null);Net.ss.set('ko.net',null);const n=G?.kind==='net'||G?.g;G=null;if(n){Net.live(false);leaveRoom()}else show('title')}
+function quit(){Net.ss.set('ko.save',null);Net.ss.set('ko.net',null);const n=G?.kind==='net'||G?.g;G=null;if(n){leaveRoom()}else show('title')}
 function resumeBtn(){let d;try{d=JSON.parse(Net.ss.get('ko.save'))}catch{}if(d&&!okState(d.s))d=null;$('bRes').hidden=!d;$('bRes').onclick=()=>{Snd.init();begin(d)}}
 
 // ── 온라인 방 ──
-let cfg={inn:3,duel:1,two:0},doneId=0,cd=null,myCfg=false,enterT=0;
-const HOME='0000';let auto=false; // 모두가 모이는 기본 방
-click('bNet',()=>{auto=true;show('net');lobbyUI()});
-function friends(){const l=Net.folk().filter(p=>!p.me),r=l.filter(p=>p.at==='room'||p.at==='net');$('nsub').textContent=r.length?`${r.length}명이 기다려요`:l.length?`친구 ${l.length}명 접속 중`:'1대1, 2대2'}$('nick').value=opt.nick;$('nick').addEventListener('input',()=>{opt.nick=$('nick').value.trim();save();tell()});$('rnick').addEventListener('input',()=>{opt.nick=$('rnick').value.trim();save();tell();Net.put({n:opt.nick||'손님'})});
-function lobbyUI(){tell();friends();if(scr==='room')roomUI(1);if(scr!=='net')return;if(auto&&Net.state==='ok'){auto=false;enter(HOME);return}const slow=Net.state==='wait'&&performance.now()>9000,no=Net.state==='none'||slow;$('nok').hidden=no;$('nno').hidden=!no;$('nno').textContent=(slow?'아직 온라인에 연결되지 않았어요. ':'여기서는 온라인에 연결할 수 없어요. ')+'링크로만 들어오면 온라인이 안 됩니다. 방장에게 이메일로 초대해 달라고 한 뒤, 메일의 View invitation을 누르고 Claude에 로그인해서 열어 주세요. 혼자 하기는 지금도 됩니다.'+(Net.why?` (오류: ${Net.why})`:'');
-  const l=Net.rooms();$('rooms').innerHTML=Net.state==='wait'?'<p>연결하는 중이에요.</p>':l.length?l.map(r=>`<button data-c="${r.code}">${esc(r.names[0])}${r.names.length>1?` 외 ${r.names.length-1}명`:''}의 방 ${r.code===HOME?'(기본 방)':r.code}<span>${r.live?'경기 중, 구경하기':'들어가기'}</span></button>`).join(''):'<p>아직 열린 방이 없어요. 방을 만들고 친구를 기다려 보세요.</p>';$('mk').disabled=Net.state!=='ok'}
-Net.on.lobby=lobbyUI;setTimeout(()=>scr==='net'&&lobbyUI(),9500);$('rooms').onclick=e=>{const b=e.target.closest('button');if(b)enter(b.dataset.c)};
-click('mk',()=>{let c;do c=String(1000+Math.floor(rnd()*9000));while(Net.rooms().some(r=>r.code===c));enter(c,1)});$('jf').onsubmit=e=>{e.preventDefault();const c=$('jc').value.trim();!/^\d{4}$/.test(c)?toast('방 번호는 숫자 네 자리예요'):c!==HOME&&!Net.rooms().some(r=>r.code===c)?toast('그 번호의 방이 없어요. 번호를 다시 확인해 주세요'):enter(c)};
-async function enter(c,mk){Snd.init();if(!opt.nick){opt.nick='선수'+Math.floor(10+rnd()*90);$('nick').value=opt.nick;save();tell()}
-  try{myCfg=!!mk;cfg={inn:opt.inn,duel:opt.duel,two:opt.two?1:0};if(mk)cfg.t=Date.now();enterT=Date.now();setTimeout(()=>roomUI(1),3200);G=null;await Net.join(c,{n:opt.nick,seat:null,st:0,tm:opt.team,lk:opt.lk,cfg:mk?cfg:null});$('rnick').value=opt.nick;show('room');roomKey='';roomUI()}catch(e){Net.fail(e);show('net');lobbyUI();toast(e.code==='limit_reached'?'지금은 방에 들어갈 수 없어요. 잠시 뒤 다시 해 주세요':'방에 연결하지 못했어요');console.warn(e)}}
+let myCfg0=false,cfg={inn:3,duel:1,two:0},doneId=0,cd=null,myCfg=false,enterT=0;
+const CODE=/^\d{6}$/;
+click('bNet',()=>{show('net');lobbyUI()});
+const setNick=v=>{opt.nick=v.trim();save()};$('nick').value=opt.nick;$('nick').addEventListener('input',()=>setNick($('nick').value));$('rnick').addEventListener('input',()=>{setNick($('rnick').value);Net.put({n:opt.nick||'손님'})});
+function lobbyUI(){const no=Net.state!=='ok';$('nok').hidden=no;$('nno').hidden=!no;$('nno').textContent='이 브라우저에서는 온라인에 연결할 수 없어요. 혼자 하기는 지금도 됩니다.';$('nick').value=opt.nick}
+let joining=false;const busy=v=>{joining=v;for(const i of['mk','jb'])$(i).disabled=v;$('mk').textContent=v?'연결하는 중':'방 만들기'};
+click('mk',()=>enter(String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000),1));$('jf').onsubmit=e=>{e.preventDefault();const c=$('jc').value.replace(/\s/g,'');CODE.test(c)?enter(c):toast('방 번호는 숫자 여섯 자리예요')};
+async function enter(c,mk){if(joining)return;busy(true);Snd.init();if(!opt.nick){opt.nick='선수'+Math.floor(10+rnd()*90);$('nick').value=opt.nick;save()}
+  try{myCfg=myCfg0=!!mk;cfg={inn:opt.inn,duel:opt.duel,two:opt.two?1:0};if(mk)cfg.t=Date.now();G=null;await Net.join(c,{n:opt.nick,seat:null,st:0,tm:opt.team,lk:opt.lk,cfg:mk?cfg:null});enterT=Date.now();for(const t of[3200,5000])setTimeout(()=>roomUI(1),t);$('rnick').value=opt.nick;show('room');roomKey='';roomUI()}catch(e){Net.fail(e);show('net');lobbyUI();toast(e.code==='offline'?'인터넷 연결을 확인해 주세요':'온라인 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요');console.warn(e)}busy(false)}
 // 새로고침이나 새 버전으로 다시 열렸을 때: 하던 경기를 그대로 되살린다
-async function back(c){let d;try{d=JSON.parse(Net.ss.get('ko.net'))}catch{}await enter(c);setTimeout(()=>{if(scr==='room'&&!G&&d&&valid(d.g)&&okState(d.s,d.g)&&Date.now()-d.t<9e5)startNet(d.g,d.s)},1500)}
+async function back(c){let d;try{d=JSON.parse(Net.ss.get('ko.net'))}catch{}const S=d&&Date.now()-d.t<9e5?d:null;await enter(c);setTimeout(()=>{d=S;if(scr==='room'&&!G&&d&&valid(d.g)&&okState(d.s,d.g)&&Date.now()-d.t<9e5)startNet(d.g,d.s)},1500)}
 async function leaveRoom(){clearInterval(cd);cd=null;G=null;await Net.leave();show('title')}
-click('rout',leaveRoom);const FILE=location.protocol==='file:';$('cp').hidden=!window.KO_LINK||FILE;click('cp',()=>navigator.clipboard.writeText(location.href.split('#')[0]).then(()=>toast('주소를 복사했어요. 친구에게 보내 주세요'),()=>toast('주소창의 주소를 복사해 주세요')));click('roth',async()=>{auto=false;await leaveRoom();show('net');lobbyUI()});
+click('rout',leaveRoom);
+const invite=()=>location.origin+location.pathname+'#'+Net.code;
+click('cp',async()=>{const u=invite();if(touch&&navigator.share)try{await navigator.share({title:'끝내기 야구',text:`끝내기 야구 같이 하자! 방 번호 ${Net.code}`,url:u});return}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(u);toast('초대 주소를 복사했어요. 친구에게 보내 주세요')}catch{toast('방 번호를 알려 주세요: '+Net.code)}});
+click('roth',async()=>{await leaveRoom();show('net');lobbyUI()});
 const sit=i=>Net.put({seat:i,st:Date.now(),tm:opt.team,go:null});
 const seats=l=>(cfg.two?[0,1,2,3]:[0,1]).map(i=>Net.seat(i,l)),sidesOk=S=>S.some((x,i)=>x&&!(i&1))&&S.some((x,i)=>x&&i&1);
-const rdy=S=>S.every(Boolean)||sidesOk(S)&&S.some(x=>x?.go); // 다 찼거나, 양 편에 한 명 이상 있고 누군가 '이대로 시작'을 눌렀을 때
+const rdy=S=>!Net.mismatch&&(S.every(Boolean)||sidesOk(S)&&S.some(x=>x?.go)); // 다 찼거나, 양 편에 한 명 이상 있고 누군가 '이대로 시작'을 눌렀을 때
 let roomKey='';
 function roomUI(force){
   if(!Net.in||scr!=='room')return;const l=Net.people(),me=l.find(p=>p.me);if(!me)return;const S0=[0,1,2,3].map(i=>Net.seat(i,l));
@@ -63,10 +65,10 @@ function roomUI(force){
   else if(!own&&!myCfg&&Date.now()-enterT>3000&&l.map(p=>p.peer).sort()[0]===me.peer){myCfg=true;cfg.t=Date.now();Net.put({cfg})}
   const S=seats(l);if(!cfg.two&&me.seat>1)Net.put({seat:null,go:null});
   const run=l.find(p=>valid(p.g)&&p.g.id!==doneId&&p.g.tk.flat().includes(p.tk));if(run){startNet(run.g);return}
-  const others=Net.folk().filter(p=>!p.me),k=JSON.stringify([others,Net.connected,l.map(p=>p.n),S.map(s=>s&&[s.n,s.tm,s.me,s.go]),l.length,cfg,opt.team]);if(k===roomKey&&!force)return;roomKey=k;
-  $('rcode').textContent=Net.code===HOME?'':Net.code;
-  const here=l.map(p=>p.n+(p.me?' (나)':'')).join(', '),away=others.filter(p=>p.at!=='room'&&p.at!=='net').map(p=>`${p.n} (${p.at==='solo'?'혼자 하는 중':'첫 화면'})`);
-  $('rsub').innerHTML=(Net.connected?`<b>이 방에 ${l.length}명:</b> ${esc(here)}`:'<b>연결하는 중이에요</b>')+(away.length?`<br><b>아직 안 들어온 친구:</b> ${esc(away.join(', '))}. "친구와 온라인"을 누르라고 해 주세요.`:l.length<2?window.KO_LINK?(FILE?'<br>친구에게 이 게임 파일을 그대로 보내 주세요.':'<br>친구에게 이 페이지 주소를 보내 주세요.')+' 친구가 열어서 "친구와 온라인"을 누르면 여기에 이름이 떠요.':'<br>친구도 이 게임에서 "친구와 온라인"을 누르면 여기에 이름이 떠요. 눌렀는데도 안 보이면 친구가 이메일 초대로 들어왔는지 확인해 주세요.':cfg.duel===2?`<br>자리에 앉으면 각자 공 ${BALLS}개로 홈런 수를 겨룹니다.`:cfg.two?'<br>같은 편끼리 번갈아 치고 던집니다. 넷이 앉으면 시작해요.':'<br>한 명은 타자, 한 명은 투수 자리를 누르면 시작해요.');
+  const lone=l.length<2&&!myCfg0&&Date.now()-enterT>4500,k=JSON.stringify([lone,Net.mismatch,Net.connected,l.map(p=>p.n),S.map(s=>s&&[s.n,s.tm,s.me,s.go]),l.length,cfg,opt.team]);if(k===roomKey&&!force)return;roomKey=k;
+  $('rcode').textContent=Net.code;
+  const here=l.map(p=>p.n+(p.me?' (나)':'')).join(', ');
+  $('rsub').innerHTML=(Net.connected?`<b>이 방에 ${l.length}명:</b> ${esc(here)}`:'<b>다시 연결하는 중이에요</b>')+'<br>'+(Net.mismatch?'친구와 게임 버전이 달라요. 둘 다 게임을 완전히 닫았다가 다시 열어 주세요.':lone?'이 방에 아무도 없어요. 방 번호가 맞는지 친구에게 확인해 보세요.':l.length<2?'"친구 초대"로 주소를 보내거나 방 번호를 알려 주세요.':cfg.duel===2?`자리에 앉으면 각자 공 ${BALLS}개로 홈런 수를 겨룹니다.`:cfg.two?'같은 편끼리 번갈아 치고 던집니다. 넷이 앉으면 시작해요.':'한 명은 타자, 한 명은 투수 자리를 누르면 시작해요.');
   $('seats').innerHTML=S.map((s,i)=>`<button data-i="${i}" class="${s?.me?'on':''}"><b>${cfg.duel===2?'참가 '+(i+1):(i&1?'투수':'타자')+(cfg.two?' '+((i>>1)+1):'')}</b><em>${s?esc(s.n)+(s.me?' (나)':''):'빈자리'}</em><span>${s?TEAMS[s.tm]?.name||'':'눌러서 앉기'}</span></button>`).join('');
   teamsUI($('rteams'),null,()=>Net.put({tm:opt.team}));optsUI($('ropts'),['two','inn','duel'],cfg,()=>{Net.put({cfg});roomUI(1)},!myCfg);
   const both=rdy(S);$('rgo').hidden=!(cfg.two&&!both&&sidesOk(S)&&S.some(x=>x?.me));
@@ -78,14 +80,15 @@ $('seats').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+
 const valid=g=>g&&typeof g==='object'&&Number.isFinite(g.id)&&[1,3,5,9].includes(g.inn)&&Array.isArray(g.tm)&&g.tm.length===2&&g.tm.every(x=>TEAMS[x])&&[g.tk,g.nk].every(a=>Array.isArray(a)&&a.length===2&&a.every(x=>Array.isArray(x)&&x.length>0&&x.length<3&&x.every(y=>typeof y==='string')));
 function startNet(g,s0){clearInterval(cd);cd=null;if(g.duel===2)return startDerby(g);const side=g.tk.findIndex(x=>x.includes(Net.tk)),slot=side<0?-1:g.tk[side].indexOf(Net.tk),s=s0||Core.newGame(g.tm[0],g.tm[1],g.inn,g.duel);
   begin({kind:'net',g,side,slot,out:[],em:{},rl:{},s,nk:g.nk.map(a=>a.map(n=>Net.str(n,10)))});
-  if(side>=0)Net.put({g,seat:side+slot*2,go:null,p:null,r:null,s:s0?{...s0,g:g.id}:null,em:null,out:null});Net.live(true)}
+  if(side>=0)Net.put({g,seat:side+slot*2,go:null,p:null,r:null,s:s0?{...s0,g:g.id}:null,em:null,out:null});}
 // 온라인에서 지금 치고 던지는 사람. 나간 사람(out)은 순서에서 빠진다
 const crew=t=>{const a=G.g.tk[t].filter(k=>!G.out.includes(k));return a.length?a:G.g.tk[t]};
 const wi=t=>G.kind==='net'?Math.max(0,G.g.tk[t].indexOf(actor(t))):0; // 같은 편 중 몇 번째 사람인지(개인 기록용)
 const actor=t=>{const a=crew(t);return a[Core.turnOf(G.s,t,a.length)]};
 const nameOf=k=>{for(const t of[0,1]){const i=G.g.tk[t].indexOf(k);if(i>=0)return G.nk[t][i]||'손님'}return''};
 const seated=()=>G.g.tk.flat().filter(k=>!G.out.includes(k)),many=()=>G.kind==='net'&&G.g.tk.flat().length>2;
-const okState=(s,g)=>s&&typeof s==='object'&&Number.isInteger(s.k)&&Array.isArray(s.tm)&&s.tm.every(x=>TEAMS[x])&&s.tm.length===2&&Array.isArray(s.on)&&s.on.length===3&&Array.isArray(s.sc)&&Array.isArray(s.ord)&&s.ord.every(x=>x>=0&&x<9)&&Array.isArray(s.pit)&&s.pit.every(x=>x>=0&&x<3)&&Array.isArray(s.ln)&&[s.lu,s.bn,s.hu,s.st,s.us,s.up,s.pc].every(a=>Array.isArray(a)&&a.length===2&&a.every(Array.isArray))&&s.lu.every(a=>a.length===9&&a.every(x=>x>=0&&x<12))&&s.st.every(a=>a.length===12)&&Array.isArray(s.hp);
+const pure=(v,d=0)=>v===null||typeof v==='boolean'||Number.isFinite(v)||typeof v==='string'&&Object.hasOwn(PT,v)||typeof v==='object'&&d<7&&Object.values(v).length<60&&Object.values(v).every(x=>pure(x,d+1));
+const okState=(s,g)=>s&&typeof s==='object'&&pure(s)&&[s.inn,s.max,s.goal,s.o,s.b,s.s].every(x=>x>=0&&x<100)&&(s.half===0||s.half===1)&&s.on.length===3&&s.on.every(x=>Number.isInteger(x)&&x>=-1&&x<9)&&Number.isInteger(s.k)&&Array.isArray(s.tm)&&s.tm.every(x=>TEAMS[x])&&s.tm.length===2&&Array.isArray(s.on)&&s.on.length===3&&Array.isArray(s.sc)&&Array.isArray(s.ord)&&s.ord.every(x=>x>=0&&x<9)&&Array.isArray(s.pit)&&s.pit.every(x=>x>=0&&x<3)&&Array.isArray(s.ln)&&[s.lu,s.bn,s.hu,s.st,s.us,s.up,s.pc].every(a=>Array.isArray(a)&&a.length===2&&a.every(Array.isArray))&&s.lu.every(a=>a.length===9&&a.every(x=>x>=0&&x<12))&&s.st.every(a=>a.length===12)&&Array.isArray(s.hp);
 const num=(...a)=>a.every(Number.isFinite);
 const okP=p=>p&&num(p.k,p.x,p.y,p.bx,p.by,p.v,p.T)&&PT[p.ty]&&p.T>300&&p.T<1500&&(!p.pk||(p.pk===1||p.pk===2)&&num(p.sd));
 const okR=r=>r&&num(r.k)&&(!r.st||num(r.sd))&&(r.c==='take'||r.c==='miss'&&num(r.sp)||r.c==='hit'&&num(r.sp,r.sd)&&Array.isArray(r.vec)&&r.vec.length===3&&num(...r.vec));
@@ -174,7 +177,7 @@ function gameEnd(){const s=G.s,mine=G.kind==='solo'?G.ctl.indexOf('me'):G.kind==
   $('rt').textContent=t;$('rt').style.color=w===mine||mine<0?'var(--y)':'var(--s)';$('rd').textContent=d;Snd.play(mine>=0&&w!==mine&&w>=0?'lose':'win');Snd.crowd(.7,4);View.cheer(1);for(let i=0;i<5;i++)setTimeout(()=>View.burst((rnd()-.5)*20,8+rnd()*6,-30,60,12,['#ffd23f','#e8402f','#fff'],1.6,5),i*300);
   const bt=mine>0&&!s.goal?1:0,sum=(i,j)=>s.st[i].reduce((a,x)=>a+x[j],0),r=[['득점',s.sc[bt]],['안타',s.h[bt]],['홈런',sum(bt,2)],['투구 수',s.pc[1-bt].reduce((a,b)=>a+b,0)]];$('rs').innerHTML=r.map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('');
   $('rsw').hidden=G.kind==='two'||G.kind==='net'&&G.side<0;$('rag').textContent=G.kind==='net'?'방으로':'한 판 더';$('rh').textContent=G.kind==='net'?'나가기':'처음으로';
-  if(G.kind==='net'){doneId=G.g.id;if(G.side>=0)setTimeout(()=>Net.put({g:null,seat:null,p:null,r:null,s:null,out:null}),1500);Net.live(false)}
+  if(G.kind==='net'){doneId=G.g.id;if(G.side>=0)setTimeout(()=>Net.put({g:null,seat:null,p:null,r:null,s:null,out:null}),1500);}
   setTimeout(()=>{if(G?.ph==='over')show('res')},1500)}
 click('rh',()=>{const n=G?.kind==='net'||G?.g;G=null;n?leaveRoom():show('title')});
 click('rag',()=>{if(G.kind==='net'||G.g){G=null;show('room');roomUI(1)}else startLocal()});
@@ -275,13 +278,13 @@ function keysMove(dt){if(G.kind==='two')return;const o=tgt();if(!o)return;const 
 // ── 홈런 더비: 각자 자기 화면에서 치고, 온라인에서는 홈런 수만 서로 보여 준다 ──
 const SLUG=()=>({name:opt.nick||'나',i:3,con:15,pow:13,spd:5,la:25,L:Core.upBat(G.s).L});
 function easyBall(){const v=112+rnd()*16,g=()=>rnd()+rnd()-1;return{k:G.s.k,ty:'FB',x:g()*.17,y:.82+g()*.2,bx:0,by:.03,v:Math.round(v),T:Math.round(1e5/v)}}
-function startDerby(g){clearInterval(cd);cd=null;const o=(opt.team+3)%6,s=Core.newGame(opt.team,o,1,0);s.ord[0]=3;begin({kind:'derby',lv:0,ctl:['me','ai'],s,g,d:{left:BALLS,n:0,far:0,...(g?{}:{bot:0})}});View.drawBoard(null);if(g){derbyPut(1);Net.live(true)}}
+function startDerby(g){clearInterval(cd);cd=null;const o=(opt.team+3)%6,s=Core.newGame(opt.team,o,1,0);s.ord[0]=3;begin({kind:'derby',lv:0,ctl:['me','ai'],s,g,d:{left:BALLS,n:0,far:0,...(g?{}:{bot:0})}});View.drawBoard(null);if(g){derbyPut(1);}}
 const derbyPut=x=>{const d=G.d;if(G.g)Net.put({db:{id:G.g.id,n:d.n,l:d.left,f:d.far},...(x?{g:G.g,go:null,p:null,r:null,s:null}:{})});ui()};
 const derbyList=()=>{const d=G.d,me={me:1,name:opt.nick?opt.nick+' (나)':'나',n:d.n,l:d.left,f:d.far};return[me,...(G.g?Net.people().filter(p=>!p.me&&p.db?.id===G.g.id&&num(p.db.n,p.db.l,p.db.f)).map(p=>({name:p.n,n:p.db.n,l:p.db.l,f:p.db.f})):[{name:'봇',n:d.bot,l:d.left,f:0}])].sort((a,b)=>b.n-a.n||b.f-a.f)};
 function derbyBoard(){$('dbd').innerHTML=derbyList().map((x,i)=>`<p class="${x.me?'me':''}"><b>${i+1}</b>${esc(x.name)}<em>${x.n}</em><small>${x.l?x.l+'개 남음':'끝'}</small></p>`).join('')}
 function derbyEnd(){G.ph='over';clearInterval(derbyEnd.t);const mine=G,paint=()=>{if(G!==mine||scr!=='res'&&G.shown){clearInterval(derbyEnd.t);return}const l=derbyList(),wait=l.some(x=>x.l>0),me=l.find(x=>x.me),top=l[0],tie=l.length>1&&l[1].n===me.n&&top.n===me.n||l.filter(x=>x.n===top.n).length>1&&me.n===top.n;
     $('rt').textContent=wait?`홈런 ${me.n}개`:l.length<2?`홈런 ${me.n}개`:tie?'공동 1등':me===top?'승리!':'패배';$('rt').style.color=me===top||tie?'var(--y)':'var(--s)';$('rd').textContent=wait?'다른 사람이 끝나기를 기다리는 중이에요.':l.map((x,i)=>`${x.name} ${x.n}개`).join(', ');$('rs').innerHTML=[['내 홈런',me.n],['공',BALLS],['최고 비거리',me.f+'m'],['순위',l.filter(x=>x.n>me.n).length+1+'위']].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('')};
-  $('rsw').hidden=true;$('rag').textContent=G.g?'방으로':'한 판 더';$('rh').textContent=G.g?'나가기':'처음으로';Snd.play('win');Snd.crowd(.7,4);View.cheer(1);if(G.g){doneId=G.g.id;setTimeout(()=>Net.put({g:null,seat:null}),1500);Net.live(false)}
+  $('rsw').hidden=true;$('rag').textContent=G.g?'방으로':'한 판 더';$('rh').textContent=G.g?'나가기':'처음으로';Snd.play('win');Snd.crowd(.7,4);View.cheer(1);if(G.g){doneId=G.g.id;setTimeout(()=>Net.put({g:null,seat:null}),1500);}
   setTimeout(()=>{if(G===mine){show('res');G.shown=1;paint();derbyEnd.t=setInterval(paint,500)}},900)}
 
 // ── 기록과 능력치(Tab) ──
@@ -307,7 +310,7 @@ $('chb').onclick=e=>{const b=e.target.closest('button');if(!b)return;setLk(+b.da
 click('bChr',()=>{chrUI();show('chr')});click('chr0',()=>{opt.lk=LKN.map((n,i)=>i===7?opt.lk[7]:Math.floor(rnd()*n));save();redress();chrUI()});
 
 // ── 앱 ──
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&scr==='game'&&G.ph!=='over')$('pause').hidden=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&scr==='game'&&G.ph!=='over'&&G.kind!=='net'&&!G.g)$('pause').hidden=false});
 {const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Mac/.test(ua)&&navigator.maxTouchPoints>1,app=navigator.standalone||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;let ask=null;
  $('bApp').hidden=app||!ios;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('bApp').hidden=false});addEventListener('appinstalled',()=>$('bApp').hidden=true);
  click('bApp',()=>{if(ask){ask.prompt();ask=null}else $('add').hidden=false});click('ax',()=>$('add').hidden=true);
@@ -321,6 +324,9 @@ fonts.then(()=>new Promise(r=>setTimeout(r,30))).then(()=>{
   const s=bgS=Core.newGame(opt.team,(opt.team+1)%6,3,0);View.setGame(s);View.drawBoard(null);$('load').hidden=true;show('title');
   let bg=0;const loop=t=>{requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(scr!=='game'&&!G&&bg){bg=0;View.setGame(bgS=Core.newGame(opt.team,(opt.team+1)%6,3,0));View.drawBoard(null);View.snap()}if(scr==='game')bg=1;tick(dt)};requestAnimationFrame(loop);
   // 새로고침으로 끊긴 온라인 경기는 같은 방으로 돌아간다
-  Net.ready.then(l=>{const c=Net.ss.get('ko.room');if(l&&/^\d{4}$/.test(c||'')&&scr==='title'&&!G)back(c)})});
-window.KO={get G(){return G},get bat(){return meBat()},get pit(){return mePit()},cur,aim,swing:pressSwing,pitch:pressPitch,pick:pickoff,opt,Net};
+  Net.ready.then(l=>{const c=Net.ss.get('ko.room');if(l&&CODE.test(c||'')&&scr==='title'&&!G&&!invited())back(c)});if(!invited())return;goInvite()});
+const invited=()=>CODE.exec(location.hash.slice(1))?.[0];
+function goInvite(){const c=invited();if(!c)return;history.replaceState(null,'',location.pathname+location.search);if(G)return toast('경기가 끝난 뒤 방 번호 '+c+'(으)로 들어가세요');show('net');lobbyUI();$('jc').value=c;if(Net.state==='ok')enter(c)}
+addEventListener('hashchange',()=>goInvite());
+window.KO={get G(){return G},get bat(){return meBat()},get pit(){return mePit()},get scr(){return scr},cur,aim,swing:pressSwing,pitch:pressPitch,pick:pickoff,opt,Net};
 }
