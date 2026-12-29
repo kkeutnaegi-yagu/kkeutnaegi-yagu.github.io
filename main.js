@@ -161,7 +161,7 @@ function finish(){ // 결과가 정해진 순간
   if(o.steal){const q=o.steal;G.dur=Math.max(G.dur,q.end+1.6);G.callAt=q.end+.05;G.show=()=>{call(q.out?'도루 실패':'도루 성공',`${q.name}, ${q.b}루에서 ${q.out?'아웃':'세이프'}`,q.out?'#0d3549':'#e8402f',1.5);Snd.play(q.out?'out':'run');Snd.crowd(.5,2);View.cheer(.6)}}
   if(G.kind==='net'){if(meBat())Net.put({r:{...G.res,g:G.g.id}});if(G.side>=0)Net.put({s:{...o.s,g:G.g.id}})}
   ui()}
-// 벤치클리어링: 한 판에 한 번, 플레이가 끝난 뒤에 끼어든다
+// 벤치클리어링: 아주 가끔, 플레이가 끝난 뒤에 끼어든다
 function brawl(){G.ph='brawl';G.t=0;G.dur=View.BRAWL;G.bf={};G.press=undefined;call('벤치클리어링!','양 팀 선수들이 모두 뛰쳐나옵니다','#e8402f',2);Snd.play('charge');Snd.crowd(.9,6);View.cheer(1);View.shake(.3);ui();$('tip').textContent=touch?'화면을 누르면 건너뛰기':'클릭하면 건너뛰기'}
 // 끝내기 다시보기: 마지막 타구를 낮은 각도에서 처음엔 아주 느리게
 const rpT=r=>r<3?r*.3-.12:.78+(r-3)*1.2;

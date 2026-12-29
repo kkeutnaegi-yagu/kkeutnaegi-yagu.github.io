@@ -2,7 +2,7 @@
 // 중계 서버는 누구나 볼 수 있는 곳이라, 방 번호로 만든 열쇠로 내용을 암호화한다. 두 곳에 동시에 보내므로 한 곳이 멈춰도 이어진다.
 // 내 presence: {n 닉네임, tk 내 표식, seat 짝수 타자편|홀수 투수편|null(2대2는 0~3), go 이대로 시작, st 앉은 시각, tm 팀, cfg 방 설정, g 진행 중인 경기, p 마지막 투구, r 마지막 타격 결과, s 공 번호 k의 상태, em 응원, v 온라인 판 번호}
 const Net=(()=>{
-const VER=1; // 규칙(core.js)이나 주고받는 모양이 바뀌면 올린다. 다르면 경기를 시작하지 않는다
+const VER=2; // 규칙(core.js)이나 주고받는 모양이 바뀌면 올린다. 다르면 경기를 시작하지 않는다
 const RELAY=window.KO_RELAY||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const BEAT=2000,GONE=9000,MAX=24000,ROOM=12;
 const on={lobby(){},room(){}},te=new TextEncoder(),td=new TextDecoder();
