@@ -10,7 +10,8 @@ const rnd=Math.random;let G=null,scr='',last=0;
 // G: 진행 중인 경기 {s 상태, ctl:[팀0, 팀1] 'me'|'ai'|'net', kind:'solo'|'two'|'net', ph, t 단계 시작 후 초, p 투구, res 타격 결과 ...}
 
 // ── 화면 ──
-function show(n){scr=n;for(const i of['title','setup','net','room','res','chr'])$(i).hidden=i!==n;$('hud').hidden=n!=='game';if(n!=='game'){$('pause').hidden=$('dc').hidden=true}if(n==='title')resumeBtn()}
+let fresh=false; // 새 버전을 받아 두었으면 첫 화면에서 새로고침한다
+function show(n){scr=n;for(const i of['title','setup','net','room','res','chr'])$(i).hidden=i!==n;$('hud').hidden=n!=='game';if(n!=='game'){$('pause').hidden=$('dc').hidden=true}if(n==='title'){resumeBtn();if(fresh)location.reload()}}
 let toastT;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,2800)}
 const click=(i,f)=>$(i).addEventListener('click',()=>{Snd.init();Snd.play('ui');f()});
 document.querySelectorAll('[data-home]').forEach(b=>b.addEventListener('click',()=>show('title')));
@@ -314,7 +315,11 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&scr==='
 {const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Mac/.test(ua)&&navigator.maxTouchPoints>1,app=navigator.standalone||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;let ask=null;
  $('bApp').hidden=app||!ios;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('bApp').hidden=false});addEventListener('appinstalled',()=>$('bApp').hidden=true);
  click('bApp',()=>{if(ask){ask.prompt();ask=null}else $('add').hidden=false});click('ax',()=>$('add').hidden=true);
- if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));navigator.storage?.persist?.().catch(()=>{})}
+ // 열 때와 앱으로 돌아올 때마다 새 버전을 확인한다. 경기나 온라인 방 도중에는 끊지 않고 첫 화면에서 바꾼다
+ const sw=location.protocol!=='file:'&&navigator.serviceWorker;if(sw){let reg=null,had=!!sw.controller;const look=()=>reg?.update().catch(()=>{});
+  sw.addEventListener('controllerchange',()=>{if(!had){had=true;return}fresh=true;if(scr==='title')location.reload()});
+  addEventListener('load',()=>sw.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;look()}).catch(e=>console.warn(e)));document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()})}
+ navigator.storage?.persist?.().catch(()=>{})}
 
 // ── 시작 ──
 const text=[...new Set(TEAMS.map(t=>t.name+t.short+t.bat.join('')+t.pit.map(p=>p[0]).join('')).join('')+document.body.textContent+'달토끼 떡방앗간 끝내기 치킨 번개 배송 우리동네 목욕탕 홈런볼링장 노을 커피 대왕 붕어빵 구름 침대 오늘도 안타 날려버려 밤 한 방이면 끝난다 득점 실책 볼 솔로 투런 쓰리런 만루 홈런! 오늘 호 비거리 m 스트라이크 아웃 점 막으면 승리 0123456789')].join('');
