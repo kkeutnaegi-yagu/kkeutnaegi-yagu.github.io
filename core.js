@@ -235,11 +235,11 @@ function apply(s0,p,res){
     else{s.half=0;s.inn++;s.ln[0][s.inn-1]=0}
     if(!s.over&&s.inn>s.max)s.on[1]=(s.ord[s.half]+8)%9}
   if(s.over&&s.win===undefined)s.win=s.sc[0]>s.sc[1]?0:s.sc[1]>s.sc[0]?1:-1;
-  // 벤치클리어링: 낮은 확률로만 나온다. 안 나오는 경기가 대부분이고, 나와도 한 판에 한 번까지.
+  // 벤치클리어링: 데드볼 뒤에만 낮은 확률로 나온다. 한 판에 한 번까지.
   // 모든 접속자가 같은 답을 내야 하므로 난수 대신 공의 좌표로 정한다.
   let brawl=0;
   if(!s.bc){let h=Math.abs(p.x*7919.13+p.y*104729.7+s.k*31.417);h-=Math.floor(h);
-    const lim=call==='데드볼'?.1:call.includes('삼진')?.004:done&&!(play&&play.hr)?.0015:0;
+    const lim=call==='데드볼'?.1:0;
     if(!p.pk&&!s.over&&h<lim)brawl=s.bc=1}
   // 부상: 드물게, 이유가 있을 때만. 벤치(불펜)가 남아 있으면 바로 교체하고, 없으면 다친 채로 뛴다
   let inj=null;
