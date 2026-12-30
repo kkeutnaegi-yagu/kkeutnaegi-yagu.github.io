@@ -27,6 +27,10 @@ function setup(t){two=t;$('sh').textContent=t?'한 컴퓨터로 둘이':'혼자 
 click('bSolo',()=>setup(false));click('bTwo',()=>setup(true));click('sgo',()=>startLocal());
 function startLocal(){if(!two&&opt.duel===2)return startDerby();const o=(opt.team+1+Math.floor(rnd()*5))%6,me=two?0:opt.role,tm=me?[o,opt.team]:[opt.team,o];begin({kind:two?'two':'solo',lv:opt.lv,ctl:two?['me','me']:me?['ai','me']:['me','ai'],s:Core.newGame(tm[0],tm[1],opt.inn,opt.duel)})}
 const help=v=>$('help').hidden=!v;$('help').style.zIndex=7;click('bHelp',()=>help(1));click('hx',()=>help(0));click('phelp',()=>help(1));
+// 패치노트: 내용은 notes.js. 전에 하던 사람에게 안 본 버전이 있으면 버튼에 점을 띄운다
+{const seen=store.get('note',null)??(store.get('opt',null)?'':NOTES[0].v),dot=v=>$('bNote').classList.toggle('new',v!==NOTES[0].v);dot(seen);store.set('note',seen);
+ $('nl').innerHTML=NOTES.map(n=>`<section><header><b>${n.v}</b><strong>${esc(n.t)}</strong><time>${n.d}</time></header><ul>${n.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`).join('');
+ click('bNote',()=>{$('note0').hidden=false;$('nl').scrollTop=0;store.set('note',NOTES[0].v);dot(NOTES[0].v)});click('nx',()=>$('note0').hidden=true)}
 // 음량: 첫 화면, 경기 화면, 메뉴 어디서든 같은 창이 열린다
 function vol(v,keep){opt.vol=Core.clamp(Math.round(+v)||0,0,100);if(opt.vol&&!keep)opt.vol0=opt.vol;save();Snd.set(opt.vol/100);$('vr').value=opt.vol;$('vn').textContent=opt.vol?opt.vol+'%':'소리 꺼짐';$('vm').textContent=opt.vol?'소리 끄기':'소리 켜기';for(const i of['bSnd','psnd'])$(i).textContent=opt.vol?`음량 ${opt.vol}%`:'소리 꺼짐';$('hvol').classList.toggle('mute',!opt.vol)}
 const volOpen=v=>{$('volp').hidden=!v;if(v)$('vr').focus()};for(const i of['bSnd','psnd','hvol'])click(i,()=>volOpen($('volp').hidden));click('vx',()=>volOpen(0));click('vm',()=>{vol(opt.vol?0:opt.vol0||75);Snd.play('good')});

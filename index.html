@@ -29,6 +29,7 @@ h1,h2,h3{font-family:"Black Han Sans","Jua",sans-serif;font-weight:400;line-heig
 .row{display:flex;gap:10px;flex-wrap:wrap}#title .row{margin-top:14px}#title .row button{background:rgba(6,32,46,.8)}
 @media(max-aspect-ratio:1/1){#title{align-items:flex-end;justify-content:center;padding-bottom:4vh}#title>div{width:min(420px,100%)}#title h1{position:fixed;top:4vh;left:0;right:0;text-align:center;font-size:clamp(68px,21vw,130px)}#title p{text-align:center;margin-bottom:14px}}
 /* 설정·방 */
+#bNote{position:relative}#bNote.new:after{content:"";position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;background:var(--r);border:2px solid var(--w)}#nl section{padding:16px 0;border-top:1px solid rgba(255,255,255,.14)}#nl section:first-child{border:0;padding-top:0}#nl header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}#nl header b{font:400 24px "Black Han Sans",sans-serif;color:var(--y)}#nl header strong{font:400 20px "Jua",sans-serif}#nl header time{font:500 13px "Noto Sans KR",sans-serif;color:var(--s);margin-left:auto}#nl ul{margin:8px 0 0;padding-left:20px;font:500 15px/1.6 "Noto Sans KR",sans-serif}#note0>div{display:flex;flex-direction:column;max-height:calc(100vh - 32px - var(--st) - var(--sb));max-height:calc(100dvh - 32px - var(--st) - var(--sb))}#nl{overflow-y:auto;min-height:0;overscroll-behavior:contain;padding-right:6px}#note0 h2,#note0 .end{flex:none}
 .sheet{display:grid;place-items:center;padding:16px;background:rgba(4,22,34,.66)}
 .sheet>div{width:min(720px,100%);background:var(--n);border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .sheet h2{font-size:34px;margin-bottom:16px}.sheet h3{font:18px "Jua",sans-serif;color:var(--s);margin:18px 0 8px}
@@ -109,7 +110,7 @@ body:not(.batting) #tip{bottom:auto;top:88px}}
 </div>
 <div id="title" class="scr" hidden><div><h1>끝내기 야구</h1><p>타자가 되어 끝내거나, 투수가 되어 막으세요.</p>
  <div class="col"><button id="bSolo" class="go">혼자 하기<small>타자나 투수 선택</small></button><button id="bNet">친구와 온라인<small>1대1, 2대2</small></button><button id="bTwo">한 컴퓨터로 둘이<small>마우스 + 키보드</small></button></div>
- <div class="row"><button id="bRes" hidden>이어하기</button><button id="bChr">내 캐릭터</button><button id="bAb">선수 능력치</button><button id="bHelp">조작 방법</button><button id="bSnd">음량</button><button id="bApp" hidden>홈 화면에 추가</button></div></div></div>
+ <div class="row"><button id="bRes" hidden>이어하기</button><button id="bChr">내 캐릭터</button><button id="bAb">선수 능력치</button><button id="bHelp">조작 방법</button><button id="bSnd">음량</button><button id="bNote">패치노트</button><button id="bApp" hidden>홈 화면에 추가</button></div></div></div>
 <div id="chr" class="scr" hidden><div><h2>내 캐릭터</h2><div id="chb"></div><label for="chn" style="margin-top:12px">등번호<input id="chn" type="number" min="0" max="99" inputmode="numeric"></label><div class="end"><button id="chr0">아무거나</button><button class="go" data-home>다 됐어요</button></div></div></div>
 <div id="tab" class="scr sheet" hidden><div><div id="txw"><h2>기록과 능력치</h2><button id="tx">닫기</button></div><div id="tabb"></div></div></div>
 <div id="setup" class="scr sheet" hidden><div><h2 id="sh">혼자 하기</h2><div class="pick" id="role"></div><h3>내 팀</h3><div class="teams" id="teams"></div><p id="note"></p><div class="opts" id="opts"></div><div class="end"><button data-home>뒤로</button><button class="go" id="sgo">경기 시작</button></div></div></div>
@@ -121,6 +122,7 @@ body:not(.batting) #tip{bottom:auto;top:88px}}
 <div id="dc" class="scr sheet" hidden><div style="max-width:420px"><h2 id="dt">상대 연결이 끊겼어요</h2><p id="dd">돌아오면 이어서 시작합니다.</p><div class="end"><button id="dq">나가기</button><button id="db" class="go">봇이 이어받기</button></div></div></div>
 <div id="volp" role="dialog" aria-label="음량 조절" hidden><label for="vr">음량 <b id="vn"></b></label><input id="vr" type="range" min="0" max="100" step="5"><div class="row"><button id="vm">소리 끄기</button><button id="vx">닫기</button></div></div>
 <div id="add" class="scr sheet" style="z-index:7" hidden><div style="max-width:420px"><h2>홈 화면에 추가</h2><ol><li>Safari에서 공유 버튼 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"/></svg> 을 누르세요. 안 보이면 점 세 개(⋯) 버튼 안에 있어요.</li><li>목록을 내려 "홈 화면에 추가"를 누르세요.</li><li>"추가"를 누르면 끝이에요.</li></ol><div class="end"><span></span><button id="ax" class="go">알겠어요</button></div></div></div>
+<div id="note0" class="scr sheet" style="z-index:7" hidden><div style="max-width:560px"><h2>패치노트</h2><div id="nl"></div><div class="end"><span></span><button id="nx" class="go">닫기</button></div></div></div>
 <div id="toast" role="status" hidden></div>
-<script src="three.min.js"></script><script src="core.js"></script><script src="view.js"></script><script src="sound.js"></script><script src="net.js"></script><script src="main.js"></script>
+<script src="three.min.js"></script><script src="core.js"></script><script src="view.js"></script><script src="sound.js"></script><script src="net.js"></script><script src="notes.js"></script><script src="main.js"></script>
 </body></html>

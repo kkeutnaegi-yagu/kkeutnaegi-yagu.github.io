@@ -1,5 +1,5 @@
 // 오프라인 실행용. VERSION과 FILES는 node build.js가 채운다(파일을 고친 뒤에는 꼭 다시 실행).
-const VERSION='a43c621ef7',FILES=["./","fonts.css","manifest.webmanifest","three.min.js","core.js","view.js","sound.js","net.js","main.js","fonts/black-han-sans-korean-400-normal.woff2","fonts/black-han-sans-latin-400-normal.woff2","fonts/jua-korean-400-normal.woff2","fonts/jua-latin-400-normal.woff2","fonts/noto-sans-kr-korean-500-normal.woff2","fonts/noto-sans-kr-latin-500-normal.woff2","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png"];
+const VERSION='ae062830cb',FILES=["./","fonts.css","manifest.webmanifest","three.min.js","core.js","view.js","sound.js","net.js","notes.js","main.js","fonts/black-han-sans-korean-400-normal.woff2","fonts/black-han-sans-latin-400-normal.woff2","fonts/jua-korean-400-normal.woff2","fonts/jua-latin-400-normal.woff2","fonts/noto-sans-kr-korean-500-normal.woff2","fonts/noto-sans-kr-latin-500-normal.woff2","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png"];
 const NAME='kkeutnaegi-'+VERSION;
 self.addEventListener('install',e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 // 스스로 새로고침할 줄 모르던 첫 네 버전. 이 버전을 쓰던 화면은 여기서 새로 열어 준다(navigate를 기다리면 멈추므로 기다리지 않는다).
