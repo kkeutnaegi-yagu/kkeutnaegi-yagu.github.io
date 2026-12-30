@@ -119,15 +119,17 @@ function resolve(s,p,res){
   const r=rng(res.sd),ball=[],side=atBat(s),spd=i=>6.5+man(s,side,i).spd*.2,bt=res.bt,stl=res.st?steals(s):[],HS=.5;
   let x=p.x,y=p.y,z=0,[vx,vy,vz]=res.vec,bounced=0,foul=0,hr=0,wall=0,landed=null,cand=null,inStand=0;
   const fs=POS.map((q,i)=>({v:(i>5?7.2:i<2?4.6:5.9)*(.93+r()*.14),re:(i>5?.42:.38)+r()*.14,rc:i>5?.6:.45+r()*.5}));
-  const flat=vy<.09*Math.sqrt(vx*vx+vz*vz); // 약 5도보다 낮게 깔린 타구: 무릎 아래로 오면 땅볼이므로 튄 뒤에 잡는다(직선타 아님)
+  // 땅볼을 뜬공이나 직선타로 잡지 않는다: 튀기 전에 잡으려면 위로 뜬 타구여야 하고,
+  // 무릎 아래에서 잡는 건 충분히 높이 떴다 내려온 공만(내야 3m, 외야 2.2m). 번트는 1.6m 넘게 떠야 뜬공이다
+  const down=vy<=0,flat=vy<.09*Math.sqrt(vx*vx+vz*vz);let top=y;const airOK=i=>!down&&(bt?top>1.6:y>.6||!flat&&top>(i>5?2.2:3));
   for(let n=0;n<900;n++){
-    const t=n*DT;ball.push(x,y,z);
-    if(!hr&&!inStand&&t>.12&&(!bounced||!foul)&&(bounced||!flat||y>.6))for(let i=0;i<9;i++){
-      if(i===1&&t<.9)continue;const f=fs[i],q=POS[i];
+    const t=n*DT;ball.push(x,y,z);if(y>top)top=y;
+    if(!hr&&!inStand&&t>.12&&(!bounced||!foul))for(let i=0;i<9;i++){
+      if(i===1&&t<.9||!bounced&&!airOK(i))continue;const f=fs[i],q=POS[i];
       if(y<(i>5?2.7:2.35)&&dist(x,z,q[0],q[1])-f.rc<=f.v*(t-f.re>0?t-f.re:0)){cand={i,t,x,z,y,air:!bounced};break}}
     if(cand)break;
     const sp=Math.sqrt(vx*vx+vy*vy+vz*vz);
-    if(y>BR+.01||vy>0){const k=.0043*sp*DT;vx-=vx*k;vy-=vy*k+9.8*DT;vz-=vz*k}
+    if(y>BR||vy>0){const k=.0043*sp*DT;vx-=vx*k;vy-=vy*k+9.8*DT;vz-=vz*k}
     else{const g=Math.sqrt(vx*vx+vz*vz),k=g>0?clamp(1-3.4*DT/g,0,1):0;vx*=k;vz*=k;vy=0;if(g<.2&&bounced){if(foul)break}}
     x+=vx*DT;y+=vy*DT;z+=vz*DT;
     const R=Math.sqrt(x*x+z*z);

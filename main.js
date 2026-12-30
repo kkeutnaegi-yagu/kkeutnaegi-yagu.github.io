@@ -148,7 +148,7 @@ function band(t){const e=$('band');e.innerHTML=[0,1].map(()=>`<p>${(t+' ').repea
 function skip(){if(G?.ph==='replay'&&G.t>.5&&$('pause').hidden){G.t=G.dur;return true}if(G?.ph==='brawl'&&G.t>.8&&$('pause').hidden){G.t=Math.max(G.t,G.dur);return true}if(G?.ph==='play'&&G.play?.hr&&!G.show&&G.t>G.callAt+.6&&$('pause').hidden){G.t=Math.max(G.t,G.dur);$('band').hidden=true;return true}}
 function finish(){ // 결과가 정해진 순간
   const s0=G.s,o=Core.apply(s0,G.p,G.res),D=G.kind==='derby';G.o=o;if(D){o.s=Core.clone(s0);o.s.k++;o.done=1;o.turn=o.brawl=0;o.inj=null}G.t=0;G.dur=o.done?1.7:1.05;let c='#0d3549',sub='';
-  if(o.play){G.play=o.play;G.ph='play';const q=G.res.q||.3;Snd.play(o.play.foul&&q<.13?'tip':'bat',Math.min(1,.45+q*.6));if(q>.75)View.shake(.35);const d=o.play;G.dur=D?Math.min(d.dur,d.hr?d.land+1.9:3.4):d.dur;G.rp=!D&&o.s.over&&o.s.win===s0.half&&o.runs&&!d.foul?1:0;
+  if(o.play){G.play=o.play;G.ph='play';const q=G.res.q||.3;Snd.play(o.play.foul&&q<.13?'tip':'bat',Math.min(1,.45+q*.6));if(q>.75)View.shake(.35);const d=o.play;G.dur=D?Math.min(d.dur,d.hr?d.land+1.9:3.4):d.dur+(d.hr?View.BF:0);G.rp=!D&&o.s.over&&o.s.win===s0.half&&o.runs&&!d.foul?1:0;
     if(!d.foul){const v=Math.hypot(...G.res.vec);if(d.fly||d.hit>1)Snd.crowd(d.hr?.9:.55,d.hr?6:2.5);View.cheer(d.hr?1:.5)}}
   else{G.ph='after';if(o.call==='데드볼'){Snd.play('thud');Snd.crowd(.45,2.5);View.shake(.3);G.dur=2.3}else if(o.pick){Snd.play('glove');G.dur=o.pick.wild?3.4:o.pick.out?2:1.3}else if(G.res.c!=='hit')Snd.play('mitt')}
   const show=()=>{const k=o.call;
@@ -201,6 +201,7 @@ function netPoll(dt){
   if(G.ph==='pitch'&&!G.res&&!meBat()){const r=rival(Core.atBat(G.s))?.r;if(r&&r.g===gid&&r.k===G.s.k&&okR(r)){G.res=r;if(r.sp!==undefined&&!r.bt)G.press=r.sp/1000}}}
 
 function tick(dt){
+  document.body.classList.toggle('flip',!!(G&&scr==='game'&&G.ph==='play'&&G.play.hr&&G.fx.bf&&!G.fx.hb));
   document.body.classList.toggle('hr',!!(G&&scr==='game'&&(G.ph==='brawl'||G.ph==='replay'||G.ph==='play'&&G.play.hr&&!G.show)));
   const f={mode:scr==='chr'?'chr':'title',ph:'ready',w:0,u:0,noZone:1};
   if(!G||G.ph==='over'||scr!=='game'){View.draw(G&&G.ph==='over'&&scr==='game'?{mode:camMode(),ph:'ready',w:0,u:0,noZone:1}:f,dt);return}
@@ -229,7 +230,9 @@ function tick(dt){
   else if(G.ph==='replay'){if(rpT(G.t)>=0&&!G.fx.rb){G.fx.rb=1;Snd.play('bat',.9)}if(G.t>=G.dur){$('rep').hidden=true;if(G.o.brawl)brawl();else{next();if(!G||G.ph==='over')return}}}
   else if(G.ph==='brawl'){for(const[k,at,fn]of[['a',2.2,()=>{Snd.play('fight');View.shake(.5)}],['b',5.3,()=>{call('경기 재개','심판이 뜯어말렸습니다','#0d3549',1.5);Snd.play('clap')}]])if(G.t>=at&&!G.bf[k]){G.bf[k]=1;if(G.t<G.dur)fn()}
     if(G.t>=G.dur){next();if(!G||G.ph==='over')return}}
-  if(G.ph==='play'&&G.play.hr&&!G.show){const h=G.t-G.play.land;if(h>2.3&&!G.fx.hb){G.fx.hb=1;const q=Core.upBat(G.s),n=G.o.s.st[G.s.half].reduce((a,x)=>a+x[2],0)-G.s.st[G.s.half].reduce((a,x)=>a+x[2],0)+G.s.st[G.s.half][q.i][2];call(q.name,`오늘 ${n}호 홈런`,'#0d3549',2.4);Snd.crowd(.8,5);View.cheer(1)}$('tip').textContent=h>.7?(touch?'화면을 누르면 건너뛰기':'클릭하면 건너뛰기'):'';if(h>4.7&&!G.fx.hi){G.fx.hi=1;Snd.play('glove');Snd.play('clap')}}
+  if(G.ph==='play'&&G.play.hr&&!G.show){const h=G.t-G.play.land;const u=h-View.HB,ft=View.flipAt(G.play);
+    if(u>ft&&!G.fx.bf){G.fx.bf=1;if(u<ft+.5){const k=View.flipOf(G.play);call('빠던!',['높이, 더 높이!','무심하게 툭','시원하게 내던집니다!'][k],'#e0a100',1.5);Snd.play(k===1?'throw':'whiff');Snd.crowd(.8,3);View.cheer(1)}}
+    if(h>View.HB+View.BF&&!G.fx.hb){G.fx.hb=1;const q=Core.upBat(G.s),n=G.o.s.st[G.s.half].reduce((a,x)=>a+x[2],0)-G.s.st[G.s.half].reduce((a,x)=>a+x[2],0)+G.s.st[G.s.half][q.i][2];call(q.name,`오늘 ${n}호 홈런`,'#0d3549',2.4);Snd.crowd(.8,5);View.cheer(1)}$('tip').textContent=h>.7?(touch?'화면을 누르면 건너뛰기':'클릭하면 건너뛰기'):'';if(h>View.HB+View.BF+2.4&&!G.fx.hi){G.fx.hi=1;Snd.play('glove');Snd.play('clap')}}
   // 그리기
   const r=G.ph==='ready',b=G.kind==='derby'?SLUG():Core.upBat(G.s);
   Object.assign(f,{mode:camMode(),ph:G.ph,w:r?0:w,u,p:G.p,noZone:G.ph==='play'||G.ph==='brawl'});if(G.ph==='brawl')f.pt=G.t;if(G.ph==='replay'){f.ph='play';f.play=G.play;f.pt=Math.max(0,rpT(G.t));f.st=.1+rpT(G.t);f.replay=1;f.noZone=1}

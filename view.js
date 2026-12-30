@@ -202,6 +202,15 @@ const P={
  tag:{hip:[0,.32,0],t:[.72,0,0],h:[-.3,0],l:[.06,-.04,.44],r:[-.2,.08,.3],L:[.3,0,.1],R:[-.28,0,-.1],b:[0,1,0]},
  joy:{hip:[0,.6,0],t:[-.12,0,0],h:[-.25,0],l:[.3,.88,.08],r:[-.3,.88,.08],L:[.16,0,0],R:[-.16,0,0],b:[0,1,0]},
  push:{hip:[0,.5,.08],t:[.34,0,0],h:[-.25,0],l:[.17,.4,.4],r:[-.17,.4,.4],L:[.17,0,.24],R:[-.17,0,-.26],b:[0,1,0]},
+ gaze:{hip:[0,.58,0],t:[-.1,0,0],h:[-.3,0],l:[.34,.02,.16],r:[-.3,.04,.08],L:[.17,0,.06],R:[-.17,0,-.04],b:[.25,-.95,.35]},
+ upA:{hip:[0,.5,0],t:[.12,-.15,0],h:[-.3,.1],l:[.34,-.04,.3],r:[-.32,.06,.06],L:[.2,0,.1],R:[-.18,0,-.08],b:[.2,-.75,.7]},
+ upB:{hip:[0,.63,0],t:[-.16,.1,0],h:[-.5,0],l:[.34,.92,.16],r:[-.4,.12,.02],L:[.19,0,.06],R:[-.17,0,-.04],b:[.15,.85,.5]},
+ wide:{hip:[0,.6,0],t:[-.18,0,0],h:[-.38,0],l:[.64,.56,.06],r:[-.64,.56,.06],L:[.22,0,0],R:[-.22,0,0],b:[0,1,0]},
+ hold:{hip:[0,.6,0],t:[-.12,-.12,0],h:[-.2,.35],l:[.64,.44,.14],r:[-.28,.06,.06],L:[.18,0,.04],R:[-.18,0,-.02],b:[.1,-1,.06]},
+ cool:{hip:[0,.59,0],t:[-.08,-.06,0],h:[-.16,-.45],l:[.6,.4,.12],r:[-.26,.08,.1],L:[.17,0,.08],R:[-.17,0,-.04],b:[0,1,0]},
+ wind:{hip:[0,.52,0],t:[.05,-.75,0],h:[-.15,.6],l:[-.1,.36,.36],r:[-.36,.1,.05],L:[.24,0,.06],R:[-.24,0,-.04],b:[-.9,.25,.35]},
+ fling:{hip:[.04,.52,0],t:[.05,.8,0],h:[-.2,-.65],l:[.62,.46,.16],r:[-.4,.2,-.1],L:[.26,0,.08],R:[-.24,0,-.08],b:[.95,.12,.2]},
+ roar:{hip:[0,.55,0],t:[-.05,0,0],h:[-.35,0],l:[.34,.34,.34],r:[-.34,.34,.34],L:[.24,0,.04],R:[-.24,0,-.02],b:[0,1,0]},
  mad:{hip:[0,.57,.03],t:[.14,0,0],h:[-.1,0],l:[.42,.3,.16],r:[-.1,.55,.42],L:[.18,0,.05],R:[-.18,0,-.04],b:[0,1,0]},
  calm:{hip:[0,.55,0],t:[0,0,0],h:[0,0],l:[.56,.42,.06],r:[-.56,.42,.06],L:[.2,0,0],R:[-.2,0,0],b:[0,1,0]},
  sad:{hip:[0,.55,0],t:[.35,0,0],h:[.4,0],l:[.22,.02,.16],r:[-.22,.02,.16],L:[.12,0,0],R:[-.12,0,0],b:[0,1,0]}};
@@ -300,7 +309,26 @@ function puffOne(x,z,ry){const p=puffs.reduce((a,b)=>a.l<b.l?a:b),g=Math.hypot(x
   p.l=p.m=.55+Math.random()*.35;p.g=g?.5:1;p.s.material.color.set(g?'#cfe0a8':'#e6c79a');p.s.position.set(x+(Math.random()-.5)*.5,.12,z+(Math.random()-.5)*.5);p.vx=-Math.sin(ry)*.8+(Math.random()-.5)*1.6;p.vz=-Math.cos(ry)*.8+(Math.random()-.5)*1.6}
 function puffing(dt){for(const p of puffs){if(p.l<=0){p.s.visible=false;continue}p.l-=dt;const a=1-Math.max(0,p.l)/p.m;p.s.visible=true;p.s.position.x+=p.vx*dt;p.s.position.z+=p.vz*dt;p.s.position.y=.12+a*.55;p.s.scale.setScalar(.7+a*2.1);p.s.material.opacity=.95*p.g*(1-a)*Math.min(1,a*8)}}
 const face=(x,z,tx,tz)=>Math.atan2(tx-x,tz-z);
-const HB=2.3; // 홈런: 담장을 넘은 뒤 전광판을 비추는 시간(초). 그다음은 홈에서 세리머니
+const HB=2.3; // 홈런: 담장을 넘은 뒤 전광판을 비추는 시간(초). 그다음은 빠던(BF초), 홈에서 세리머니
+// ── 빠던: 홈런 친 타자가 방망이를 던진다. 방식은 타구로 정해져 모든 기기에서 같다. 만루홈런은 늘 높이 던지기 ──
+const BF=3.1,FLIPS=[{at:1.02,v:[-.35,4.7,-.35],w:14,ax:[.12,0,1],g:7,ks:[[0,'fol'],[.45,'gaze'],[.72,'gaze'],[.9,'upA'],[1.04,'upB'],[1.3,'upB'],[1.6,'wide']]},
+ {at:1.5,v:[.12,.2,-.1],w:1.2,ax:[0,0,1],g:7,ks:[[0,'fol'],[.45,'gaze'],[.8,'gaze'],[1.12,'hold'],[1.5,'hold'],[1.75,'cool']]},
+ {at:1.06,v:[-1.9,3.1,-.35],w:-17,ax:[.1,.35,1],g:7,ks:[[0,'fol'],[.45,'gaze'],[.66,'gaze'],[.9,'wind'],[1.08,'fling'],[1.35,'fling'],[1.6,'roar'],[1.85,'joy']]}];
+const flipOf=pl=>pl.runsIn===4?0:(pl.dist+Math.round(pl.land*60))%3;
+const flipAt=pl=>FLIPS[flipOf(pl)].at;
+function flip(pl,u){
+  const k=flipOf(pl),S1=FLIPS[k],m=bat.L?-1:1,x0=-.98*m,ry=lerp(Math.PI/2,Math.PI,ease(u/.45))*m,go=ease((u-2.35)/.5),px=x0+Math.max(0,u-2.35)*1.5*(m>0?1:.8),pz=.08-Math.max(0,u-2.35)*1.5,dr=face(px,pz,BASE[1][0],BASE[1][1])-ry;
+  const put=(q,x,z,r,h=0)=>{bat.root.scale.set(SK*m,SK,SK);bat.at(x,z,r,h);pose(bat,q)};bat.root.visible=true;batDrop.visible=false;
+  if(u>=S1.at){ // 던지는 순간의 손 위치에서 출발해 돌면서 떨어진다
+    put(keys(S1.ks,S1.at),x0,.08,Math.PI*m);bat.root.updateMatrixWorld(true);const h=bat.bat.localToWorld(V(0,0,0)),d=bat.bat.localToWorld(V(0,1,0)).sub(h).normalize(),c=h.clone().addScaledVector(d,.45),v=S1.v,g=S1.g;
+    const TL=(v[1]+Math.sqrt(v[1]*v[1]+2*g*(c.y-.06)))/g,q=u-S1.at,j=Math.min(q,TL),b=Math.max(0,q-TL),B1=.34,hop=b<B1?4*.22*(b/B1)*(1-b/B1):0;
+    c.x+=v[0]*m*(j+Math.min(b,.5)*.45);c.z+=v[2]*(j+Math.min(b,.5)*.45);c.y+=v[1]*j-g*j*j/2;
+    d.applyAxisAngle(V(...S1.ax).normalize(),-m*S1.w*(j+Math.min(b,B1)*.35));const f=ease(b/B1);d.y*=1-f;if(Math.hypot(d.x,d.z)<.05)d.x=.3*m;d.normalize();c.y=Math.max(c.y,.06)+hop;c.y=Math.max(c.y,.06+.42*Math.abs(d.y)*(b>0?1:0));
+    batDrop.visible=true;batDrop.quaternion.setFromUnitVectors(V(0,1,0),d);batDrop.position.copy(c.addScaledVector(d,-.45));if(b>0&&b<.12)dirt(batDrop,batDrop.position.x+d.x*.4,batDrop.position.z+d.z*.4,0)}
+  let q=keys(S1.ks,u);if(go>0)q=mix(q,run((u-2.35)*10,.45),go);
+  put(q,px,pz,ry+Math.atan2(Math.sin(dr),Math.cos(dr))*go,k===2&&u>1.7&&u<2.35?Math.abs(Math.sin((u-1.7)*4.83))*.3:0);bat.bat.visible=u<S1.at;
+  const e=ease(u/2.6),up=k===0?ease((u-S1.at)/.35)*(1-ease((u-S1.at-1.15)/.5)):0;
+  camSet(V(x0*.5+lerp(1.5,.8,e)*m,lerp(.75,.95,e),lerp(-4.3,-3.7,e)),V(x0*.75-(k===2?.5*m*ease((u-.9)/.4)*(1-go):0)+(px-x0)*.9,lerp(1.12,1.95,up),.1),fovFor(lerp(35,54,up),lerp(36,46,Math.max(up,k===2?ease((u-.9)/.4):0))),u<.05?60:9);light(0,-1,9)}
 const BRAWL=7.2,BZ=-11.5; // 벤치클리어링 길이(초)와 몸싸움이 벌어지는 곳
 function brawl(t,m,dressR){ // 수비팀 아홉과 공격팀 다섯이 마운드 앞에서 뒤엉키고, 심판이 떼어 놓는다
   const s=cs,bi=s.ord[Core.atBat(s)],back=ease((t-5.3)/1.7);
@@ -407,12 +435,13 @@ function draw(f,dt){
     if(pl.hr&&t>last&&t>pl.ball.fw){pl.ball.fw=t+.28;const x=(Math.random()-.5)*80;burst(x,30+Math.random()*18,-120,60,17,[['#ffd84a','#fff'],['#ff5a4a','#ffc2a0'],['#7ff0ff','#fff']][Math.floor(Math.random()*3)],1.6,5)}
     }
   // 홈런 세리머니: 3루를 돌아 홈으로, 동료들과 하이파이브
-  const hb=pl&&pl.hr&&!f.replay?t-pl.land-HB:-1;
+  const hb=pl&&pl.hr&&!f.replay?t-pl.land-HB-BF:-1,bf=pl&&pl.hr&&!f.replay&&hb<0?t-pl.land-HB:-1;
   if(pl&&pl.hr&&t>pl.land-.1&&hb<0){const n=Math.floor(t*5);if(pl.ball.bd!==n){pl.ball.bd=n;hrBoard(f.hrText||'홈런!',f.hrSub||'',n&1)}}
   if(hb>=0){const me=pl.runs.find(r=>!r.from).id,k=Math.min(1,hb/2.5),a=BASE[3],x=a[0]*.62*(1-k),z=a[1]*.62*(1-k);bat.root.visible=batDrop.visible=false;
     rn.forEach((r,i)=>{if(!i){dressR(r,me);if(k<1){const q=run(t*13,.85);q.r=[-.26,.92,.12];q.h=[-.2,0];r.at(x,z,Math.atan2(-a[0],-a[1]));pose(r,q)}else{const h=hb-2.5;r.at(0,0,.15+Math.sin(h*3)*.2,Math.abs(Math.sin(h*7))*.42);pose(r,P.joy)}}
       else{const px=[0,1.45,-1.4,.65][i],pz=[0,-.7,-.35,-1.7][i];dressR(r,(me+i)%9);r.at(px,pz,k<1?face(px,pz,x,z):face(px,pz,2,6)*.6,Math.abs(Math.sin(t*6.3+i*1.7))*.3);const q=mix(P.joy,P.stand,.12+.1*Math.sin(t*9+i));pose(r,q)}});
     pose(F[0],P.sad);if(t>(pl.ball.cf||0)){pl.ball.cf=t+.22;burst((Math.random()-.5)*12,5.5+Math.random()*2,-7,16,3.2,['#ffd23f','#e8402f','#ffffff','#7ff0ff'],1.5,3)}show=false}
+  if(bf>=0){rn.forEach(r=>r.root.visible=false);show=false;pose(F[1],P.sad);pose(ump,P.stand)}
   settle();hold=false;
   // 카메라
   const mode=bw?'brawl':f.replay?'replay':pl&&t>.14||pk&&rel>-.45||f.steal&&t>.1?'play':f.mode;
@@ -423,10 +452,11 @@ function draw(f,dt){
   else if(mode==='bat'){camSet(V(.0,1.62,4.3),V(0,1.0,-3),fovFor(37,33),7);light(0,-9,14)}
   else if(mode==='pitch'){if(W/H<.8)camSet(V(4,5.2,-62),V(-.2,1.02,0),fovFor(2.8,2.05),9);else if(H<480)camSet(V(4,5.2,-62),V(-.3,1.05,0),fovFor(3.3,3),9);else camSet(V(4,5.2,-62),V(-.34,1.32,0),fovFor(4.2,3),9);light(0,-9,14)}
   else{const d=Math.hypot(bx,bz),h=pl&&pl.hr&&t>pl.land-.15,cu=pl&&!pl.hr&&!pl.foul?closeUp(pl,t):null,cid=cu?cu.id:'';if(cid!==lastClose&&(cu?.cut||lastClose[0]==='s'))snap=1;lastClose=cid;if(hb>=0){const k=Math.min(1,hb/2.5),e=ease((hb-2.3)/2.4);camSet(V(lerp(2.9,1.1,e),lerp(1.35,1.5,e),lerp(4.6,4.3,e)),V(-7*(1-k)*.8,1.15,-7*(1-k)*.8),fovFor(46,44),hb<.05?60:5);light(0,-3,14);if(lastSeg!=='hb')snap=1}
+    else if(bf>=0){if(lastSeg!=='bf')snap=1;flip(pl,bf)}
     else if(pk&&!(f.pick&&f.pick.wild)){const e=ease((rel+.45)/.7);camSet(V(PB[0]*.62-3,lerp(6,4.6,e),PB[1]+lerp(20,15,e)),V(lerp(PB[0]*.4,PB[0],e),1,lerp(-16,PB[1],e)),fovFor(36,34),6);light(PB[0]*.6,PB[1]*.8,24)}
     else if(f.steal){const q=BASE[f.steal.b];const e=ease((f.pt-f.steal.runs[0].t1+1.1)/.5);camSet(V(lerp(q[0]*.7+3.5,q[0]+2.5,e),lerp(4.8,2,e),q[1]+lerp(16,8.5,e)),V(q[0],lerp(1.1,.8,e),q[1]),fovFor(30,32),6);light(q[0]*.8,q[1]*.9,24)}
     else if(cu){camSet(cu.p,cu.l,fovFor(38,36),6);light(cu.x,cu.z,12)}
-    else if(h)camSet(V(0,9,-8),V(0,20,-120),46,2.5);else camSet(V(bx*.45,9+d*.13,20+Math.min(0,bz)*.52),V(bx*.86,Math.max(.5,by*.55),bz*.88-3),fovFor(44,34),t<.5?5:7);if(hb<0&&!f.steal&&!pk&&!cu)light(clamp(bx*.8,-70,70),clamp(bz*.8,-90,0),42);lastSeg=hb>=0?'hb':''}
+    else if(h)camSet(V(0,9,-8),V(0,20,-120),46,2.5);else camSet(V(bx*.45,9+d*.13,20+Math.min(0,bz)*.52),V(bx*.86,Math.max(.5,by*.55),bz*.88-3),fovFor(44,34),t<.5?5:7);if(hb<0&&bf<0&&!f.steal&&!pk&&!cu)light(clamp(bx*.8,-70,70),clamp(bz*.8,-90,0),42);lastSeg=hb>=0?'hb':bf>=0?'bf':''}
   const hide=mode==='bat'||mode==='title'||mode==='chr'||hb>=0;F[1].root.visible=!hide;ump.root.visible=!hide&&mode!=='replay';
   if(mode!=='play'&&(mode==='pitch')!==(lastCam==='pitch'))snap=1;if(lastCam==='play'&&mode!=='play'||['brawl','replay','chr'].some(x=>(lastCam===x)!==(mode===x)))snap=1;lastCam=mode;camera(dt);
   // 공 크기는 멀어지면 키워서 보이게
@@ -443,4 +473,4 @@ function draw(f,dt){
 const ray=new T3.Raycaster(),pz=new T3.Plane(new T3.Vector3(0,0,1),0),hitv=V();
 function toPlate(px,py){ray.setFromCamera(new T3.Vector2(px/W*2-1,1-py/H*2),cam);return ray.ray.intersectPlane(pz,hitv)?[hitv.x,hitv.y]:null}
 const perPx=()=>{const d=cam.position.distanceTo(V(0,.8,0));return 2*d*Math.tan(cam.fov*Math.PI/360)/H};
-return{moves,diveOf,slideOf,BRAWL,LOOK,LOOK0,setLooks:f=>{looks=f},init,draw,setGame,drawBoard,toPlate,perPx,WU,burst,cheer:v=>{cheerT=Math.max(cheerT,v)},shake:v=>shake=v,snap:()=>snap=1,flip:()=>lastCam==='pitch'?-1:1,info:()=>({calls:R.info.render.calls,tri:R.info.render.triangles,quality}),cam:()=>cam}})();
+return{HB,BF,flipOf,flipAt,moves,diveOf,slideOf,BRAWL,LOOK,LOOK0,setLooks:f=>{looks=f},init,draw,setGame,drawBoard,toPlate,perPx,WU,burst,cheer:v=>{cheerT=Math.max(cheerT,v)},shake:v=>shake=v,snap:()=>snap=1,flip:()=>lastCam==='pitch'?-1:1,info:()=>({calls:R.info.render.calls,tri:R.info.render.triangles,quality}),cam:()=>cam}})();
