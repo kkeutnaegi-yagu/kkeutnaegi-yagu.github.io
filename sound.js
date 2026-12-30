@@ -16,7 +16,7 @@ const fx={
  boom:t=>{for(let i=0;i<9;i++){const a=t+.25+i*.42+Math.random()*.15;noise(a,.5,180,.7,.6,60,'lowpass');noise(a+.12,.6,3800,.09,.5,1800)}},
  fight:t=>{for(let i=0;i<13;i++){const a=t+i*.22+Math.random()*.08;noise(a,.08,260+Math.random()*160,1,.35,110);tone(120+Math.random()*50,a,.12,'sine',.35,55)}for(const a of[2.5,2.95])tone(2350,t+a,.32,'square',.07,2250)},
  thud:t=>{noise(t,.09,320,1,.7,110);tone(115,t,.16,'sine',.9,48);tone(520,t+.05,.22,'triangle',.12,300)},
- whiff:t=>noise(t,.18,700,.4,1.2,2600),throw:t=>noise(t,.16,1500,.18,1,600),glove:t=>{noise(t,.05,500,.5,.9,200);tone(140,t,.07,'sine',.35,70)},
+ slide:t=>{noise(t,.42,1500,.42,.7,380);noise(t+.05,.34,320,.4,.8,140,'lowpass')},whiff:t=>noise(t,.18,700,.4,1.2,2600),throw:t=>noise(t,.16,1500,.18,1,600),glove:t=>{noise(t,.05,500,.5,.9,200);tone(140,t,.07,'sine',.35,70)},
  strike:t=>seq([392,523],t,.08,'square',.07,.16),ball:t=>tone(300,t,.16,'triangle',.14,260),out:t=>seq([330,262,196],t,.1,'square',.08,.18),
  hit:t=>seq([523,659,784,1047],t,.08,'square',.09,.18),run:t=>seq([784,1047,1319],t,.09,'square',.09,.24),
  hr:t=>seq([523,523,523,698,880,784,698,880,1047,0,1047,1397],t,.12,'square',.1,.24),
